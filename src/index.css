@@ -1,0 +1,167 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Archivo", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --color-obsidian: #111111;
+  --color-charcoal: #171717;
+  --color-graphite: #1F1F1F;
+  --color-signal: #FF350D;
+  --color-signal-hover: #E62E09;
+  --color-alabaster: #F5F5F3;
+  --color-ash: #9A9A95;
+}
+
+:root {
+  /* Zero-Slop Motion Duration Scale */
+  --motion-xs: 100ms;
+  --motion-sm: 150ms;
+  --motion-md: 200ms;
+  --motion-lg: 350ms;
+  --motion-xl: 500ms;
+
+  /* Context-Driven Easing Curves */
+  --ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+}
+
+@layer base {
+  html {
+    background-color: #111111;
+    color: #F5F5F3;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: #111111;
+    color: #F5F5F3;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  a[href] {
+    cursor: pointer;
+    transition-duration: var(--motion-md);
+    transition-timing-function: var(--ease-standard);
+  }
+
+  button:not(:disabled):active {
+    transform: scale(0.975);
+    transition-duration: var(--motion-xs);
+    transition-timing-function: var(--ease-expo-out);
+  }
+
+  :focus-visible {
+    outline: 2px solid #FF350D;
+    outline-offset: 3px;
+    transition: outline-offset var(--motion-xs) var(--ease-expo-out);
+  }
+}
+
+/* Liquid Glass floating navigation material (reserved strictly for floating nav & lightbox controls) */
+.liquid-glass-nav {
+  background: linear-gradient(
+    180deg,
+    rgba(28, 28, 30, 0.72) 0%,
+    rgba(18, 18, 20, 0.64) 100%
+  );
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+    0 12px 36px -10px rgba(0, 0, 0, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+/* Floating color wash inside project cards (calm secondary atmosphere during reading holds) */
+@keyframes float-orb-a {
+  0%, 100% {
+    transform: translate3d(-10%, -6%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(14%, 12%, 0) scale(1.12);
+  }
+}
+
+@keyframes float-orb-b {
+  0%, 100% {
+    transform: translate3d(12%, 10%, 0) scale(1.06);
+  }
+  50% {
+    transform: translate3d(-14%, -8%, 0) scale(0.95);
+  }
+}
+
+.card-ambient-a {
+  animation: float-orb-a 12s var(--ease-standard) infinite;
+}
+
+.card-ambient-b {
+  animation: float-orb-b 15s var(--ease-standard) infinite;
+}
+
+/* Seamless editorial marquee divider ribbon */
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 34s linear infinite;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* Hide scrollbars cleanly for horizontal scroll tracks */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Instant stable state swaps under reduced motion (zero sluggish scaling) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .card-ambient-a,
+  .card-ambient-b,
+  .marquee-track {
+    animation: none !important;
+  }
+
+  button:not(:disabled):active {
+    transform: none !important;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}
