@@ -8,7 +8,7 @@ import {
 } from '../data/portfolio';
 import { ResilientImage } from '../components/ResilientImage';
 import { LightboxModal } from '../components/LightboxModal';
-import { MaskReveal } from '../components/MotionPrimitives';
+import { MaskReveal, usePortfolioReducedMotion } from '../components/MotionPrimitives';
 import {
   MOTION_DURATION,
   MOTION_EASE,
@@ -39,6 +39,7 @@ const SERIES_FILTERS: { id: SeriesFilter; label: string; count: number }[] = [
 export function VisualsPage() {
   const [series, setSeries] = useState<SeriesFilter>('All');
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const reducedMotion = usePortfolioReducedMotion();
 
   const visibleItems: GalleryItem[] =
     series === 'All'
@@ -48,17 +49,17 @@ export function VisualsPage() {
   return (
     <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-36 pb-20 sm:pb-28 space-y-12">
       {/* Editorial Header */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-8 border-b border-white/[0.08]">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-8 border-b border-line">
         <div className="space-y-4 max-w-2xl">
-          <div className="text-xs font-medium text-[#FF350D]">
+          <div className="text-xs font-medium text-accent">
             Visual Archive · {GALLERY_ITEMS.length} Frames
           </div>
           <MaskReveal delay={MOTION_STAGGER.tight}>
-            <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight leading-[1.06] text-[#F5F5F3]">
+            <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight leading-[1.06] text-primary">
               Cycling scenes, portraits, and visual edits.
             </h1>
           </MaskReveal>
-          <p className="text-sm sm:text-base text-[#A8A8A3] leading-relaxed">
+          <p className="text-sm sm:text-base text-muted leading-relaxed">
             Every photograph organized cleanly by scene—road cycling captures across
             Dubai, studio and architectural portraits, and experimental visual art edits.
             Click any frame to open fullscreen.
@@ -68,7 +69,7 @@ export function VisualsPage() {
         <div
           role="group"
           aria-label="Filter visual archive by scene category"
-          className="inline-flex flex-wrap items-center gap-1 p-1.5 bg-[#171717] border border-white/[0.08] rounded-xl self-start lg:self-end"
+          className="inline-flex flex-wrap items-center gap-1 p-1.5 bg-surface border border-line rounded-xl self-start lg:self-end"
         >
           {SERIES_FILTERS.map((tab) => {
             const active = series === tab.id;
@@ -83,14 +84,14 @@ export function VisualsPage() {
                 aria-pressed={active}
                 className={`inline-flex min-h-11 items-center justify-center px-3.5 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                   active
-                    ? 'bg-[#FF350D] text-white'
-                    : 'text-[#9A9A95] hover:text-[#F5F5F3]'
+                    ? 'bg-accent text-accent-foreground font-semibold'
+                    : 'text-subtle hover:text-primary'
                 }`}
               >
                 {tab.label}{' '}
                 <span
                   className={`font-mono ml-1 tabular-nums ${
-                    active ? 'text-white/80' : 'text-[#6E6E6A]'
+                    active ? 'text-accent-foreground/80' : 'text-subtle'
                   }`}
                 >
                   {tab.count}
@@ -106,14 +107,19 @@ export function VisualsPage() {
         {visibleItems.map((item, idx) => (
           <motion.figure
             key={item.id}
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={reducedMotion ? false : { opacity: 0, y: 22, scale: 0.985 }}
+            whileInView={reducedMotion ? undefined : { opacity: 1, y: 0, scale: 1 }}
+            whileHover={reducedMotion ? undefined : { y: -4 }}
+            viewport={{ once: true, amount: 0.12 }}
             transition={{
-              duration: MOTION_DURATION.lg,
+              duration: MOTION_DURATION.xl,
               delay: Math.min(idx * MOTION_STAGGER.tight, 0.27),
               ease: MOTION_EASE.expoOut,
             }}
-            onClick={() => setLightboxIdx(idx)}
+            onClick={(event) => {
+              event.currentTarget.focus();
+              setLightboxIdx(idx);
+            }}
             onKeyDown={(event) => {
               if (event.key === 'Enter' || event.key === ' ') {
                 event.preventDefault();
@@ -124,10 +130,10 @@ export function VisualsPage() {
             tabIndex={0}
             aria-haspopup="dialog"
             aria-label={`Open ${item.title} in fullscreen`}
-            className="break-inside-avoid group relative rounded-2xl overflow-hidden bg-[#171717] border border-white/[0.08] hover:border-white/25 transition-colors cursor-pointer"
+            className="break-inside-avoid group relative rounded-2xl overflow-hidden bg-surface border border-line hover:border-line-strong transition-colors cursor-pointer"
           >
             <div
-              className={`relative overflow-hidden bg-[#101010] ${
+              className={`relative overflow-hidden bg-inset ${
                 item.aspect === 'square'
                   ? 'aspect-square'
                   : item.aspect === 'tall'
@@ -150,15 +156,15 @@ export function VisualsPage() {
               </div>
 
               <figcaption className="absolute bottom-0 inset-x-0 p-5 space-y-1">
-                <div className="flex items-center gap-2 text-[11px] text-[#C8C8C2]">
-                  <span className="text-[#FF350D] font-medium">{item.series}</span>
+                <div className="flex items-center gap-2 text-[11px] text-secondary">
+                  <span className="text-accent font-medium">{item.series}</span>
                   <span aria-hidden="true">·</span>
                   <span>{item.location}</span>
                 </div>
                 <div className="font-display text-lg font-semibold text-white">
                   {item.title}
                 </div>
-                <p className="text-xs text-[#BDBDB7] line-clamp-2 pt-0.5">
+                <p className="text-xs text-muted line-clamp-2 pt-0.5">
                   {item.caption}
                 </p>
               </figcaption>

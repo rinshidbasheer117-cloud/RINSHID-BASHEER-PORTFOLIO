@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { PROJECTS, type ProjectItem } from '../data/portfolio';
 import { MOTION_DURATION, MOTION_EASE } from '../lib/motionTokens';
 import { ResilientImage } from './ResilientImage';
+import { usePortfolioReducedMotion } from './MotionPrimitives';
 import { TelemetryPreview } from './TelemetryPreview';
 import { InventoryPreview } from './InventoryPreview';
 import { ProjectCardVisual } from './ProjectCardVisual';
@@ -20,6 +21,7 @@ export function ProjectModal({
   onSelectProject,
 }: ProjectModalProps) {
   const [slideDir, setSlideDir] = useState<1 | -1>(1);
+  const reducedMotion = usePortfolioReducedMotion();
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
   const onCloseRef = useRef(onClose);
@@ -58,7 +60,10 @@ export function ProjectModal({
 
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
+      if (!dialogRef.current?.contains(document.activeElement)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      } else if (event.shiftKey && document.activeElement === first) {
         event.preventDefault();
         last.focus();
       } else if (!event.shiftKey && document.activeElement === last) {
@@ -89,12 +94,12 @@ export function ProjectModal({
       {project && (
         <motion.div
           key="project-backdrop"
-          initial={{ opacity: 0 }}
-          animate={{
+          initial={reducedMotion ? false : { opacity: 0 }}
+          animate={reducedMotion ? undefined : {
             opacity: 1,
             transition: { duration: MOTION_DURATION.md, ease: MOTION_EASE.expoOut },
           }}
-          exit={{
+          exit={reducedMotion ? undefined : {
             opacity: 0,
             transition: { duration: MOTION_DURATION.sm, ease: MOTION_EASE.exit },
           }}
@@ -102,14 +107,15 @@ export function ProjectModal({
           className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-6 overflow-y-auto"
         >
           <motion.div
-            initial={{ opacity: 0, y: 24, scale: 0.985 }}
-            animate={{
+            layoutId={reducedMotion ? undefined : `project-card-${project.id}`}
+            initial={reducedMotion ? false : { opacity: 0, y: 24, scale: 0.985 }}
+            animate={reducedMotion ? undefined : {
               opacity: 1,
               y: 0,
               scale: 1,
               transition: { duration: MOTION_DURATION.lg, ease: MOTION_EASE.expoOut },
             }}
-            exit={{
+            exit={reducedMotion ? undefined : {
               opacity: 0,
               y: 14,
               scale: 0.985,
@@ -121,12 +127,12 @@ export function ProjectModal({
             aria-modal="true"
             aria-labelledby="project-modal-title"
             tabIndex={-1}
-            className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto bg-[#161616] border border-white/10 rounded-t-3xl sm:rounded-2xl shadow-2xl"
+            className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto bg-surface border border-line rounded-t-3xl sm:rounded-2xl shadow-2xl"
           >
             {/* Top Sticky Modal Header */}
-            <div className="sticky top-0 z-20 flex items-center justify-between gap-4 px-5 sm:px-8 py-4 bg-[#161616]/92 backdrop-blur-md border-b border-white/8">
-              <div className="flex items-center gap-2 text-xs text-[#9A9A95] truncate">
-                <span className="font-mono text-[#FF350D]">{project.index}</span>
+            <div className="sticky top-0 z-20 flex items-center justify-between gap-4 px-5 sm:px-8 py-4 bg-surface/92 backdrop-blur-md border-b border-line">
+              <div className="flex items-center gap-2 text-xs text-subtle truncate">
+                <span className="font-mono text-accent">{project.index}</span>
                 <span aria-hidden="true">·</span>
                 <span>{project.category}</span>
                 {project.year && (
@@ -140,7 +146,7 @@ export function ProjectModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Close case study"
-                className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-white/8 text-[#F5F5F3] hover:bg-white/16 transition-colors shrink-0"
+                className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-control text-primary hover:bg-control-strong transition-colors shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -150,8 +156,8 @@ export function ProjectModal({
               <motion.div
                 key={project.id}
                 custom={slideDir}
-                initial={{ opacity: 0, x: slideDir * 20 }}
-                animate={{
+                initial={reducedMotion ? false : { opacity: 0, x: slideDir * 20 }}
+                animate={reducedMotion ? undefined : {
                   opacity: 1,
                   x: 0,
                   transition: {
@@ -159,7 +165,7 @@ export function ProjectModal({
                     ease: MOTION_EASE.expoOut,
                   },
                 }}
-                exit={{
+                exit={reducedMotion ? undefined : {
                   opacity: 0,
                   x: slideDir * -14,
                   transition: {
@@ -173,15 +179,15 @@ export function ProjectModal({
                 <div className="space-y-3">
                   <h2
                     id="project-modal-title"
-                    className="font-display text-2xl sm:text-4xl font-semibold tracking-tight text-[#F5F5F3]"
+                    className="font-display text-2xl sm:text-4xl font-semibold tracking-tight text-primary"
                   >
                     {project.title}
                   </h2>
-                  <p className="text-sm sm:text-base text-[#A8A8A3] max-w-2xl leading-relaxed">
+                  <p className="text-sm sm:text-base text-muted max-w-2xl leading-relaxed">
                     {project.summary}
                   </p>
-                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#8A8A85] pt-1">
-                    <span className="text-[#D5D5D0] font-medium">{project.role}</span>
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-subtle pt-1">
+                    <span className="text-secondary font-medium">{project.role}</span>
                     <span aria-hidden="true">/</span>
                     {project.tools.map((tool, i) => (
                       <span key={tool} className="inline-flex items-center gap-2.5">
@@ -201,7 +207,7 @@ export function ProjectModal({
                     href={project.repositoryUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex min-h-11 items-center gap-2 px-1 text-xs font-medium text-[#D5D5D0] hover:text-[#FF6A45] transition-colors"
+                    className="inline-flex min-h-11 items-center gap-2 px-1 text-xs font-medium text-secondary hover:text-accent-soft transition-colors"
                   >
                     <span>View public source repository</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
@@ -215,12 +221,12 @@ export function ProjectModal({
                   <InventoryPreview />
                 ) : project.visualMode === 'screenshot-gallery' ? (
                   <div role="group" aria-label={`${project.title} app captures with example ride data`} className="space-y-3">
-                    <div className="text-[10px] font-mono tracking-[0.12em] text-[#FF906F]">
+                    <div className="text-[10px] font-mono tracking-[0.12em] text-accent-soft">
                       APP CAPTURES · EXAMPLE RIDE DATA
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       {(project.screenshots ?? []).map((screen) => (
-                        <figure key={screen.src} className="rounded-xl overflow-hidden bg-[#0C0C0C] border border-white/8">
+                        <figure key={screen.src} className="rounded-xl overflow-hidden bg-inset border border-line">
                           <div className="h-[300px] sm:h-[380px] overflow-hidden flex items-center justify-center">
                             <ResilientImage
                               src={screen.src}
@@ -230,7 +236,7 @@ export function ProjectModal({
                               loading="eager"
                             />
                           </div>
-                          <figcaption className="px-4 py-3 text-xs text-[#C5C5C0] border-t border-white/[0.06]">
+                          <figcaption className="px-4 py-3 text-xs text-secondary border-t border-line">
                             {screen.label}
                           </figcaption>
                         </figure>
@@ -242,7 +248,7 @@ export function ProjectModal({
                     {(project.artworks ?? []).map((art) => (
                       <figure
                         key={art.src}
-                        className="rounded-xl overflow-hidden bg-[#111111] border border-white/8"
+                        className="rounded-xl overflow-hidden bg-canvas border border-line"
                       >
                         <div className="aspect-[4/5] overflow-hidden">
                           <ResilientImage
@@ -253,7 +259,7 @@ export function ProjectModal({
                             loading="eager"
                           />
                         </div>
-                        <figcaption className="px-4 py-3 text-xs text-[#C5C5C0] border-t border-white/[0.06]">
+                        <figcaption className="px-4 py-3 text-xs text-secondary border-t border-line">
                           {art.label}
                         </figcaption>
                       </figure>
@@ -264,22 +270,22 @@ export function ProjectModal({
                 )}
 
                 {/* Editorial Breakdown */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2 border-t border-white/8">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2 border-t border-line">
                   <div className="space-y-2">
-                    <h3 className="text-xs font-medium text-[#FF350D]">01. The Challenge</h3>
-                    <p className="text-sm text-[#B8B8B3] leading-relaxed">
+                    <h3 className="text-xs font-medium text-accent">01. The Challenge</h3>
+                    <p className="text-sm text-muted leading-relaxed">
                       {project.challenge}
                     </p>
                   </div>
                   <div className="space-y-2">
-                    <h3 className="text-xs font-medium text-[#FF350D]">02. The Craft</h3>
-                    <p className="text-sm text-[#B8B8B3] leading-relaxed">
+                    <h3 className="text-xs font-medium text-accent">02. The Craft</h3>
+                    <p className="text-sm text-muted leading-relaxed">
                       {project.craft}
                     </p>
                   </div>
                   <div className="space-y-2">
-                    <h3 className="text-xs font-medium text-[#FF350D]">03. The Outcome</h3>
-                    <p className="text-sm text-[#B8B8B3] leading-relaxed">
+                    <h3 className="text-xs font-medium text-accent">03. The Outcome</h3>
+                    <p className="text-sm text-muted leading-relaxed">
                       {project.outcome}
                     </p>
                   </div>
@@ -287,14 +293,14 @@ export function ProjectModal({
 
                 {/* Prev / Next Navigation */}
                 {prevProject && nextProject && (
-                  <div className="flex items-center justify-between gap-4 pt-6 border-t border-white/8">
+                  <div className="flex items-center justify-between gap-4 pt-6 border-t border-line">
                     <button
                       type="button"
                       onClick={() => {
                         setSlideDir(-1);
                         onSelectProject(prevProject);
                       }}
-                      className="inline-flex min-h-11 items-center gap-2 text-xs sm:text-sm text-[#A8A8A3] hover:text-white transition-colors min-w-0"
+                      className="inline-flex min-h-11 items-center gap-2 text-xs sm:text-sm text-muted hover:text-primary transition-colors min-w-0"
                     >
                       <ArrowLeft className="w-4 h-4 shrink-0" />
                       <span className="truncate">{prevProject.title}</span>
@@ -305,7 +311,7 @@ export function ProjectModal({
                         setSlideDir(1);
                         onSelectProject(nextProject);
                       }}
-                      className="inline-flex min-h-11 items-center gap-2 text-xs sm:text-sm text-[#A8A8A3] hover:text-white transition-colors min-w-0 text-right"
+                      className="inline-flex min-h-11 items-center gap-2 text-xs sm:text-sm text-muted hover:text-primary transition-colors min-w-0 text-right"
                     >
                       <span className="truncate">{nextProject.title}</span>
                       <ArrowRight className="w-4 h-4 shrink-0" />

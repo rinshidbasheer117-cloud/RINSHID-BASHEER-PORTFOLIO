@@ -1,8 +1,14 @@
 <!doctype html>
-<html lang="en" class="dark">
+  <html lang="en" data-theme="dark" data-motion="full">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#111111" />
+    <script>
+      const systemReducesMotion =
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+      document.documentElement.dataset.motion = systemReducesMotion ? 'reduce' : 'full';
+    </script>
     <title>Rinshid Basheer — Creative Portfolio</title>
     <meta
       name="description"
@@ -22,7 +28,7 @@
       rel="stylesheet"
     />
   </head>
-  <body class="bg-[#111111] text-[#F5F5F3] antialiased selection:bg-[#FF350D] selection:text-white">
+  <body class="bg-canvas text-primary antialiased selection:bg-accent selection:text-accent-foreground">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

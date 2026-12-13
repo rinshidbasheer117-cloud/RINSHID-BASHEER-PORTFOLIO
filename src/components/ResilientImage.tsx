@@ -7,6 +7,8 @@ interface ResilientImageProps {
   className?: string;
   objectPosition?: string;
   loading?: 'eager' | 'lazy';
+  width?: number;
+  height?: number;
 }
 
 export function ResilientImage({
@@ -15,6 +17,8 @@ export function ResilientImage({
   className = '',
   objectPosition = 'center center',
   loading = 'lazy',
+  width,
+  height,
 }: ResilientImageProps) {
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -37,6 +41,8 @@ export function ResilientImage({
       src={src}
       alt={alt}
       loading={loading}
+      width={width}
+      height={height}
       referrerPolicy="no-referrer"
       onLoad={() => setLoaded(true)}
       onError={() => setFailed(true)}

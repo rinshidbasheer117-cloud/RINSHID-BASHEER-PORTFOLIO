@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Accessibility, Menu, Moon, Sun, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { PROFILE, type PageId } from '../data/portfolio';
+import { usePortfolioReducedMotion } from './MotionPrimitives';
 import {
   MOTION_DURATION,
   MOTION_EASE,
@@ -9,9 +10,17 @@ import {
   MOTION_STAGGER,
 } from '../lib/motionTokens';
 
+type Theme = 'dark' | 'light';
+type MotionPreference = 'system' | 'reduce';
+
 interface NavbarProps {
   activePage: PageId;
   onNavigate: (page: PageId) => void;
+  theme: Theme;
+  onThemeChange: () => void;
+  motionPreference: MotionPreference;
+  onMotionPreferenceChange: (preference: MotionPreference) => void;
+  systemReducedMotion: boolean;
 }
 
 const NAV_LINKS: { id: PageId; label: string }[] = [
@@ -21,9 +30,70 @@ const NAV_LINKS: { id: PageId; label: string }[] = [
   { id: 'about', label: 'About' },
 ];
 
-export function Navbar({ activePage, onNavigate }: NavbarProps) {
+function MotionPreferenceOptions({
+  idPrefix,
+  value,
+  onChange,
+  systemReducedMotion,
+}: {
+  idPrefix: string;
+  value: MotionPreference;
+  onChange: (preference: MotionPreference) => void;
+  systemReducedMotion: boolean;
+}) {
+  return (
+    <fieldset className="space-y-2">
+      <legend className="text-xs font-semibold text-primary">Motion</legend>
+      <p className="text-[11px] leading-relaxed text-muted">
+        Follow your device setting or reduce non-essential movement.
+      </p>
+      <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Motion preference">
+        {([
+          ['system', systemReducedMotion ? 'System · reduced' : 'System'],
+          ['reduce', 'Reduce motion'],
+        ] as const).map(([option, label]) => (
+          <label
+            key={option}
+            htmlFor={`${idPrefix}-${option}`}
+            className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-2 text-[11px] transition-colors ${
+              value === option
+                ? 'border-accent/50 bg-accent/10 text-primary'
+                : 'border-line text-muted hover:bg-control-hover'
+            }`}
+          >
+            <input
+              id={`${idPrefix}-${option}`}
+              type="radio"
+              name={`${idPrefix}-motion-preference`}
+              value={option}
+              checked={value === option}
+              onChange={() => onChange(option)}
+              className="accent-accent"
+            />
+            <span>{label}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+export function Navbar({
+  activePage,
+  onNavigate,
+  theme,
+  onThemeChange,
+  motionPreference,
+  onMotionPreferenceChange,
+  systemReducedMotion,
+}: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [motionSettingsOpen, setMotionSettingsOpen] = useState(false);
+  const motionSettingsRef = useRef<HTMLDivElement | null>(null);
+  const mobileDrawerRef = useRef<HTMLDivElement | null>(null);
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
+  const reducedMotion = usePortfolioReducedMotion();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -34,42 +104,111 @@ export function Navbar({ activePage, onNavigate }: NavbarProps) {
 
   useEffect(() => {
     if (!mobileOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMobileOpen(false);
+    const drawer = mobileDrawerRef.current;
+    const previousFocus = document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
+    const previousOverflow = document.body.style.overflow;
+    const getFocusableElements = () => Array.from(
+      drawer?.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ) ?? [],
+    ).filter((element) => element.getClientRects().length > 0);
+    const focusFrame = window.requestAnimationFrame(() => getFocusableElements()[0]?.focus());
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setMobileOpen(false);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const focusable = getFocusableElements();
+      if (!focusable.length) {
+        event.preventDefault();
+        drawer?.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (!drawer?.contains(document.activeElement)) {
+        event.preventDefault();
+        first.focus();
+      } else if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', onKeyDown);
     return () => {
-      document.body.style.overflow = '';
+      window.cancelAnimationFrame(focusFrame);
+      document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', onKeyDown);
+      if (menuButtonRef.current?.isConnected) menuButtonRef.current.focus();
+      else if (previousFocus?.isConnected) previousFocus.focus();
     };
   }, [mobileOpen]);
+
+  useEffect(() => {
+    if (!motionSettingsOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMotionSettingsOpen(false);
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.target instanceof Node && !motionSettingsRef.current?.contains(event.target)) {
+        setMotionSettingsOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('pointerdown', onPointerDown);
+    };
+  }, [motionSettingsOpen]);
 
   const handleLinkClick = (page: PageId) => {
     setMobileOpen(false);
     onNavigate(page);
   };
 
+  const themeButton = (
+    <button
+      type="button"
+      onClick={onThemeChange}
+      aria-label={theme === 'dark' ? 'Switch to day theme' : 'Switch to night theme'}
+      title={theme === 'dark' ? 'Switch to day theme' : 'Switch to night theme'}
+      aria-pressed={theme === 'light'}
+      className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-xl border border-line-strong px-2.5 text-primary hover:bg-control-hover transition-colors"
+    >
+      {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+      <span className="text-[10px] sm:text-[11px] font-medium whitespace-nowrap">
+        {theme === 'dark' ? 'Day' : 'Night'}
+      </span>
+    </button>
+  );
+
   return (
     <>
       <header className="fixed top-0 inset-x-0 z-40 px-4 sm:px-6 lg:px-8 pt-3 sm:pt-4 pointer-events-none">
         <div
-          className={`pointer-events-auto max-w-[1280px] mx-auto flex items-center justify-between gap-8 px-4 sm:px-6 h-14 sm:h-[60px] rounded-2xl transition-all duration-200 ${
+          className={`pointer-events-auto max-w-[1280px] mx-auto flex items-center justify-between gap-2 sm:gap-4 lg:gap-8 px-3 sm:px-6 h-14 sm:h-[60px] rounded-2xl transition-all duration-200 ${
             scrolled
               ? 'liquid-glass-nav'
-              : 'bg-[#111111]/75 backdrop-blur-md border border-white/[0.06]'
+              : 'bg-canvas/85 backdrop-blur-md border border-line'
           }`}
         >
-          {/* Zone 1: Single-line Brand Wordmark */}
           <button
             type="button"
             onClick={() => handleLinkClick('overview')}
-            className="font-display text-base sm:text-[17px] font-semibold tracking-tight text-[#F5F5F3] hover:text-white transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex min-h-11 items-center font-display text-sm sm:text-[17px] font-semibold tracking-tight text-primary hover:text-accent transition-colors whitespace-nowrap shrink-0"
           >
             {PROFILE.name}
           </button>
 
-          {/* Zone 2: Clean single-line text navigation links */}
           <nav
             aria-label="Primary navigation"
             className="hidden md:flex items-center gap-7 text-sm font-medium"
@@ -82,16 +221,16 @@ export function Navbar({ activePage, onNavigate }: NavbarProps) {
                   type="button"
                   onClick={() => handleLinkClick(item.id)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`relative py-1.5 transition-colors whitespace-nowrap shrink-0 ${
-                    isActive ? 'text-[#F5F5F3]' : 'text-[#9A9A95] hover:text-[#F5F5F3]'
+                  className={`relative inline-flex min-h-11 items-center py-1.5 transition-colors whitespace-nowrap shrink-0 ${
+                    isActive ? 'text-primary' : 'text-muted hover:text-primary'
                   }`}
                 >
                   {item.label}
                   {isActive && (
                     <motion.span
-                      layoutId="nav-active-underline"
+                      layoutId={reducedMotion ? undefined : 'nav-active-underline'}
                       transition={MOTION_SPRING.tactile}
-                      className="absolute left-0 right-0 -bottom-0.5 h-[2px] bg-[#FF350D] rounded-full"
+                      className="absolute left-0 right-0 -bottom-0.5 h-[2px] bg-accent rounded-full"
                     />
                   )}
                 </button>
@@ -99,16 +238,55 @@ export function Navbar({ activePage, onNavigate }: NavbarProps) {
             })}
           </nav>
 
-          {/* Zone 3: Single Primary Action (+ mobile menu trigger on small screens) */}
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {themeButton}
+
+            <div className="relative hidden md:block" ref={motionSettingsRef}>
+              <button
+                type="button"
+                onClick={() => setMotionSettingsOpen((open) => !open)}
+                aria-label="Motion preferences"
+                aria-expanded={motionSettingsOpen}
+                aria-controls={motionSettingsOpen ? 'desktop-motion-preferences' : undefined}
+                title="Motion preferences"
+                className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line-strong px-2.5 text-[11px] font-medium transition-colors ${
+                  motionPreference === 'reduce'
+                    ? 'border-accent/50 bg-accent/10 text-accent'
+                    : 'border-line text-primary hover:bg-control-hover'
+                }`}
+              >
+                <Accessibility className="h-4 w-4" />
+                <span>Motion</span>
+              </button>
+              <AnimatePresence>
+                {motionSettingsOpen && (
+                  <motion.div
+                    id="desktop-motion-preferences"
+                    initial={reducedMotion ? false : { opacity: 0, y: -6, scale: 0.98 }}
+                    animate={reducedMotion ? undefined : { opacity: 1, y: 0, scale: 1 }}
+                    exit={reducedMotion ? undefined : { opacity: 0, y: -4, scale: 0.99 }}
+                    transition={{ duration: MOTION_DURATION.md, ease: MOTION_EASE.expoOut }}
+                    className="absolute right-0 top-full z-50 mt-2 w-64 rounded-2xl border border-line bg-surface-raised p-4 shadow-2xl"
+                  >
+                    <MotionPreferenceOptions
+                      idPrefix="desktop"
+                      value={motionPreference}
+                      onChange={onMotionPreferenceChange}
+                      systemReducedMotion={systemReducedMotion}
+                    />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
             <button
               type="button"
               onClick={() => handleLinkClick('contact')}
               aria-current={activePage === 'contact' ? 'page' : undefined}
-              className={`hidden sm:inline-flex items-center justify-center px-4 py-2 rounded-xl text-xs font-semibold tracking-wide transition-colors whitespace-nowrap shrink-0 ${
+              className={`hidden sm:inline-flex min-h-11 items-center justify-center px-4 py-2 rounded-xl text-xs font-semibold tracking-wide transition-colors whitespace-nowrap shrink-0 ${
                 activePage === 'contact'
-                  ? 'bg-[#F5F5F3] text-[#111111]'
-                  : 'bg-[#FF350D] text-white hover:bg-[#E62E09]'
+                  ? 'bg-inverse text-inverse-foreground'
+                  : 'bg-accent text-accent-foreground hover:bg-accent-hover'
               }`}
             >
               Get in Touch
@@ -117,9 +295,10 @@ export function Navbar({ activePage, onNavigate }: NavbarProps) {
             <button
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
+              ref={menuButtonRef}
               aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileOpen}
-              className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-xl text-[#F5F5F3] hover:bg-white/8 transition-colors"
+              className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-xl text-primary hover:bg-control-hover transition-colors"
             >
               {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -127,22 +306,26 @@ export function Navbar({ activePage, onNavigate }: NavbarProps) {
         </div>
       </header>
 
-      {/* Mobile Navigation Drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{
+            ref={mobileDrawerRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation"
+            tabIndex={-1}
+            initial={reducedMotion ? false : { opacity: 0 }}
+            animate={reducedMotion ? undefined : {
               opacity: 1,
               transition: { duration: MOTION_DURATION.md, ease: MOTION_EASE.expoOut },
             }}
-            exit={{
+            exit={reducedMotion ? undefined : {
               opacity: 0,
               transition: { duration: MOTION_DURATION.sm, ease: MOTION_EASE.exit },
             }}
-            className="fixed inset-0 z-30 bg-[#0D0D0D]/95 backdrop-blur-xl md:hidden flex flex-col justify-between pt-24 pb-10 px-6"
+            className="fixed inset-0 z-30 bg-canvas/96 backdrop-blur-xl md:hidden flex flex-col justify-between pt-24 pb-8 px-6 overflow-y-auto"
           >
-            <nav aria-label="Mobile navigation" className="flex flex-col divide-y divide-white/8">
+            <nav aria-label="Mobile navigation" className="flex flex-col divide-y divide-line">
               {[...NAV_LINKS, { id: 'contact' as PageId, label: 'Get in Touch' }].map(
                 (item, idx) => {
                   const isActive = activePage === item.id;
@@ -150,8 +333,8 @@ export function Navbar({ activePage, onNavigate }: NavbarProps) {
                     <motion.button
                       key={item.id}
                       type="button"
-                      initial={{ opacity: 0, y: 16 }}
-                      animate={{
+                      initial={reducedMotion ? false : { opacity: 0, y: 16 }}
+                      animate={reducedMotion ? undefined : {
                         opacity: 1,
                         y: 0,
                         transition: {
@@ -160,37 +343,47 @@ export function Navbar({ activePage, onNavigate }: NavbarProps) {
                           ease: MOTION_EASE.expoOut,
                         },
                       }}
-                      exit={{
+                      exit={reducedMotion ? undefined : {
                         opacity: 0,
                         y: -8,
-                        transition: {
-                          duration: MOTION_DURATION.sm,
-                          ease: MOTION_EASE.exit,
-                        },
+                        transition: { duration: MOTION_DURATION.sm, ease: MOTION_EASE.exit },
                       }}
                       onClick={() => handleLinkClick(item.id)}
                       aria-current={isActive ? 'page' : undefined}
-                      className="flex items-center justify-between py-5 text-left"
+                      className="flex items-center justify-between py-4 text-left"
                     >
                       <span
                         className={`font-display text-3xl font-semibold tracking-tight ${
-                          isActive ? 'text-[#FF350D]' : 'text-[#F5F5F3]'
+                          isActive ? 'text-accent' : 'text-primary'
                         }`}
                       >
                         {item.label}
                       </span>
-                      <span className="font-mono text-xs text-[#7E7E79]">
-                        0{idx + 1}
-                      </span>
+                      <span className="font-mono text-xs text-subtle">0{idx + 1}</span>
                     </motion.button>
                   );
-                }
+                },
               )}
             </nav>
 
-            <div className="pt-6 border-t border-white/10 flex flex-col gap-2 text-xs text-[#9A9A95]">
-              <span>{PROFILE.location}</span>
-              <span className="font-mono text-[#D5D5D0]">{PROFILE.email}</span>
+            <div className="mt-6 space-y-5 border-t border-line pt-5">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <div className="text-xs font-semibold text-primary">Appearance</div>
+                  <div className="text-[11px] text-muted">{theme === 'light' ? 'Day theme' : 'Night theme'}</div>
+                </div>
+                {themeButton}
+              </div>
+              <MotionPreferenceOptions
+                idPrefix="mobile"
+                value={motionPreference}
+                onChange={onMotionPreferenceChange}
+                systemReducedMotion={systemReducedMotion}
+              />
+              <div className="space-y-1 text-xs text-muted">
+                <span className="block">{PROFILE.location}</span>
+                <span className="block font-mono text-secondary">{PROFILE.email}</span>
+              </div>
             </div>
           </motion.div>
         )}

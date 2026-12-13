@@ -3,7 +3,7 @@ import { ArrowUpRight, Check, Copy, Send } from 'lucide-react';
 import { motion } from 'motion/react';
 import { ASSETS, PROFILE } from '../data/portfolio';
 import { ResilientImage } from '../components/ResilientImage';
-import { MaskReveal } from '../components/MotionPrimitives';
+import { MaskReveal, usePortfolioReducedMotion } from '../components/MotionPrimitives';
 import {
   MOTION_DURATION,
   MOTION_EASE,
@@ -23,6 +23,7 @@ interface InquiryDraft {
   topic: string;
   message: string;
 }
+type ContactField = 'name' | 'email' | 'message';
 
 export function ContactPage() {
   const [name, setName] = useState('');
@@ -30,9 +31,11 @@ export function ContactPage() {
   const [topic, setTopic] = useState<string>(INQUIRY_TOPICS[0]);
   const [message, setMessage] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<ContactField, string>>>({});
   const [submitted, setSubmitted] = useState<InquiryDraft | null>(null);
   const [copied, setCopied] = useState(false);
   const [dubaiTime, setDubaiTime] = useState('');
+  const reducedMotion = usePortfolioReducedMotion();
 
   useEffect(() => {
     const updateClock = () => {
@@ -70,15 +73,25 @@ export function ContactPage() {
     const trimmedEmail = email.trim();
     const trimmedMessage = message.trim();
 
-    if (!trimmedName || !trimmedEmail || !trimmedMessage) {
-      setError('Please complete your name, email, and project brief before preparing the email.');
-      return;
+    const nextFieldErrors: Partial<Record<ContactField, string>> = {};
+    if (!trimmedName) nextFieldErrors.name = 'Enter your name.';
+    if (!trimmedEmail) nextFieldErrors.email = 'Enter your email address.';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      nextFieldErrors.email = 'Enter a valid email address.';
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      setError('Please enter a valid email address.');
+    if (!trimmedMessage) nextFieldErrors.message = 'Enter a project brief.';
+
+    if (Object.keys(nextFieldErrors).length > 0) {
+      setFieldErrors(nextFieldErrors);
+      setError(
+        !trimmedName || !trimmedEmail || !trimmedMessage
+          ? 'Please complete the highlighted fields before preparing the email.'
+          : 'Please enter a valid email address.',
+      );
       return;
     }
 
+    setFieldErrors({});
     setError(null);
     const record: InquiryDraft = {
       name: trimmedName,
@@ -99,22 +112,22 @@ export function ContactPage() {
         {/* Left Column: Direct Details + Portrait */}
         <div className="lg:col-span-5 space-y-8">
           <div className="space-y-4">
-            <div className="text-xs font-medium text-[#FF350D]">Get in Touch</div>
+            <div className="text-xs font-medium text-accent">Get in Touch</div>
             <MaskReveal delay={MOTION_STAGGER.tight}>
-              <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight leading-[1.06] text-[#F5F5F3]">
+              <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight leading-[1.06] text-primary">
                 Let&apos;s build something focused.
               </h1>
             </MaskReveal>
-            <p className="text-sm sm:text-base text-[#A8A8A3] leading-relaxed">
+            <p className="text-sm sm:text-base text-muted leading-relaxed">
               Share what you are working on—whether it is a clean dark-mode site, a cycling
               tool, or a visual experiment. This form prepares an email draft; it does not
               send your message to a server.
             </p>
           </div>
 
-          <div className="bg-[#171717] border border-white/[0.08] rounded-2xl overflow-hidden">
-            <div className="flex items-center gap-4 p-5 border-b border-white/[0.08]">
-              <div className="w-16 h-16 rounded-xl overflow-hidden bg-[#101010] shrink-0">
+          <div className="bg-surface border border-line rounded-2xl overflow-hidden">
+            <div className="flex items-center gap-4 p-5 border-b border-line">
+              <div className="w-16 h-16 rounded-xl overflow-hidden bg-inset shrink-0">
                 <ResilientImage
                   src={ASSETS.bwHeadshot}
                   alt="Rinshid Basheer monochrome portrait"
@@ -124,31 +137,31 @@ export function ContactPage() {
                 />
               </div>
               <div className="min-w-0">
-                <div className="font-display text-base font-semibold text-[#F5F5F3]">
+                <div className="font-display text-base font-semibold text-primary">
                   {PROFILE.name}
                 </div>
-                <div className="text-xs text-[#9A9A95] mt-0.5">
+                <div className="text-xs text-subtle mt-0.5">
                   {PROFILE.location} ·{' '}
-                  <span className="font-mono tabular-nums text-[#D0D0CB]">
+                  <span className="font-mono tabular-nums text-secondary">
                     {dubaiTime}
                   </span>
                 </div>
               </div>
             </div>
 
-            <div className="divide-y divide-white/[0.07]">
+            <div className="divide-y divide-line">
               <button
                 type="button"
                 onClick={handleCopyEmail}
-                className="w-full flex items-center justify-between gap-3 px-5 py-4 text-left hover:bg-white/[0.03] transition-colors"
+                className="w-full flex items-center justify-between gap-3 px-5 py-4 text-left hover:bg-control-hover transition-colors"
               >
                 <div className="min-w-0">
-                  <div className="text-xs text-[#8A8A85]">Direct Email</div>
-                  <div className="font-mono text-xs sm:text-sm text-[#F5F5F3] truncate mt-0.5">
+                  <div className="text-xs text-subtle">Direct Email</div>
+                  <div className="font-mono text-xs sm:text-sm text-primary truncate mt-0.5">
                     {PROFILE.email}
                   </div>
                 </div>
-                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#FF350D] shrink-0">
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-accent shrink-0">
                   {copied ? (
                     <>
                       <Check className="w-4 h-4" />
@@ -167,26 +180,26 @@ export function ContactPage() {
                 href={PROFILE.instagramUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center justify-between gap-3 px-5 py-4 hover:bg-white/[0.03] transition-colors"
+                className="flex items-center justify-between gap-3 px-5 py-4 hover:bg-control-hover transition-colors"
               >
                 <div>
-                  <div className="text-xs text-[#8A8A85]">Instagram</div>
-                  <div className="font-mono text-xs sm:text-sm text-[#F5F5F3] mt-0.5">
+                  <div className="text-xs text-subtle">Instagram</div>
+                  <div className="font-mono text-xs sm:text-sm text-primary mt-0.5">
                     {PROFILE.handle}
                   </div>
                 </div>
-                <ArrowUpRight className="w-4 h-4 text-[#9A9A95]" />
+                <ArrowUpRight className="w-4 h-4 text-subtle" />
               </a>
             </div>
           </div>
         </div>
 
         {/* Right Column: Interactive Inquiry Form */}
-        <div className="lg:col-span-7 bg-[#171717] border border-white/[0.08] rounded-2xl p-6 sm:p-10">
+        <div className="lg:col-span-7 bg-surface border border-line rounded-2xl p-6 sm:p-10">
           {submitted ? (
             <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
+              initial={reducedMotion ? false : { opacity: 0, y: 14 }}
+              animate={reducedMotion ? undefined : { opacity: 1, y: 0 }}
               transition={{
                 duration: MOTION_DURATION.lg,
                 ease: MOTION_EASE.expoOut,
@@ -195,15 +208,15 @@ export function ContactPage() {
               aria-live="polite"
               className="space-y-6 py-4"
             >
-              <div className="w-12 h-12 rounded-xl bg-[#FF350D]/15 border border-[#FF350D]/30 flex items-center justify-center text-[#FF350D]">
+              <div className="w-12 h-12 rounded-xl bg-accent/15 border border-accent/30 flex items-center justify-center text-accent">
                 <Check className="w-6 h-6" />
               </div>
               <div className="space-y-2">
-                <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#F5F5F3]">
+                <h2 className="font-display text-2xl sm:text-3xl font-semibold text-primary">
                   Draft ready, {submitted.name}.
                 </h2>
-                <p className="text-sm text-[#A8A8A3] leading-relaxed max-w-lg">
-                  Your brief for <span className="text-[#F5F5F3]">{submitted.topic}</span>{' '}
+                <p className="text-sm text-muted leading-relaxed max-w-lg">
+                  Your brief for <span className="text-primary">{submitted.topic}</span>{' '}
                   has not been sent or stored here. Open your email app to review the draft
                   and send it to {PROFILE.email}.
                 </p>
@@ -216,7 +229,7 @@ export function ContactPage() {
                   )}&body=${encodeURIComponent(
                     `Name: ${submitted.name}\nEmail: ${submitted.email}\n\n${submitted.message}`
                   )}`}
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#FF350D] hover:bg-[#E62E09] text-white text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-accent hover:bg-accent-hover text-accent-foreground text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
                 >
                   <span>Open in Email App</span>
                   <ArrowUpRight className="w-4 h-4" />
@@ -224,7 +237,7 @@ export function ContactPage() {
                 <button
                   type="button"
                   onClick={() => setSubmitted(null)}
-                  className="px-5 py-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] text-[#F5F5F3] text-sm font-medium transition-colors whitespace-nowrap shrink-0"
+                  className="px-5 py-3 rounded-xl bg-control hover:bg-control-hover text-primary text-sm font-medium transition-colors whitespace-nowrap shrink-0"
                 >
                   Send Another Note
                 </button>
@@ -233,7 +246,7 @@ export function ContactPage() {
           ) : (
             <form onSubmit={handleSubmit} noValidate className="space-y-6">
               <div className="space-y-2">
-                <label id="contact-project-focus-label" className="block text-xs font-medium text-[#A8A8A3]">
+                <label id="contact-project-focus-label" className="block text-xs font-medium text-muted">
                   Project Focus
                 </label>
                 <div role="group" aria-labelledby="contact-project-focus-label" className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -247,8 +260,8 @@ export function ContactPage() {
                         aria-pressed={active}
                         className={`flex min-h-11 items-center px-4 py-3 rounded-xl text-left text-xs sm:text-sm font-medium border transition-colors ${
                           active
-                            ? 'bg-[#FF350D] border-[#FF350D] text-white'
-                            : 'bg-[#121212] border-white/[0.08] text-[#B5B5B0] hover:border-white/20 hover:text-white'
+                            ? 'bg-accent border-accent text-accent-foreground'
+                            : 'bg-surface border-line text-muted hover:border-line-strong hover:text-primary'
                         }`}
                       >
                         {item}
@@ -262,7 +275,7 @@ export function ContactPage() {
                 <div className="space-y-2">
                   <label
                     htmlFor="contact-name"
-                    className="block text-xs font-medium text-[#A8A8A3]"
+                    className="block text-xs font-medium text-muted"
                   >
                     Your Name
                   </label>
@@ -270,17 +283,24 @@ export function ContactPage() {
                     id="contact-name"
                     type="text"
                     value={name}
-                    onChange={(e) => setName(e.target.value)}
+                    onChange={(e) => {
+                      setName(e.target.value);
+                      setFieldErrors((current) => ({ ...current, name: undefined }));
+                      setError(null);
+                    }}
                     placeholder="Alex Rivera"
                     required
-                    className="w-full px-4 py-3 rounded-xl bg-[#111111] border border-white/10 text-sm text-[#F5F5F3] placeholder:text-[#666662] focus:border-[#FF350D] focus:outline-none transition-colors"
+                    aria-invalid={Boolean(fieldErrors.name)}
+                    aria-describedby={fieldErrors.name ? 'contact-name-error' : undefined}
+                    className={`w-full px-4 py-3 rounded-xl bg-canvas border ${fieldErrors.name ? 'border-error focus:border-error' : 'border-line-strong focus:border-accent'} text-sm text-primary placeholder:text-faint focus:outline-none transition-colors`}
                   />
+                  {fieldErrors.name && <p id="contact-name-error" className="text-xs text-error">{fieldErrors.name}</p>}
                 </div>
 
                 <div className="space-y-2">
                   <label
                     htmlFor="contact-email"
-                    className="block text-xs font-medium text-[#A8A8A3]"
+                    className="block text-xs font-medium text-muted"
                   >
                     Email Address
                   </label>
@@ -288,18 +308,25 @@ export function ContactPage() {
                     id="contact-email"
                     type="email"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      setFieldErrors((current) => ({ ...current, email: undefined }));
+                      setError(null);
+                    }}
                     placeholder="alex@example.com"
                     required
-                    className="w-full px-4 py-3 rounded-xl bg-[#111111] border border-white/10 text-sm text-[#F5F5F3] placeholder:text-[#666662] focus:border-[#FF350D] focus:outline-none transition-colors"
+                    aria-invalid={Boolean(fieldErrors.email)}
+                    aria-describedby={fieldErrors.email ? 'contact-email-error' : undefined}
+                    className={`w-full px-4 py-3 rounded-xl bg-canvas border ${fieldErrors.email ? 'border-error focus:border-error' : 'border-line-strong focus:border-accent'} text-sm text-primary placeholder:text-faint focus:outline-none transition-colors`}
                   />
+                  {fieldErrors.email && <p id="contact-email-error" className="text-xs text-error">{fieldErrors.email}</p>}
                 </div>
               </div>
 
               <div className="space-y-2">
                 <label
                   htmlFor="contact-message"
-                  className="block text-xs font-medium text-[#A8A8A3]"
+                  className="block text-xs font-medium text-muted"
                 >
                   Project Brief
                 </label>
@@ -307,30 +334,37 @@ export function ContactPage() {
                   id="contact-message"
                   rows={5}
                   value={message}
-                  onChange={(e) => setMessage(e.target.value)}
+                  onChange={(e) => {
+                    setMessage(e.target.value);
+                    setFieldErrors((current) => ({ ...current, message: undefined }));
+                    setError(null);
+                  }}
                   placeholder="Tell me about the concept, timeline, or visual direction you want to explore."
                   required
-                  className="w-full px-4 py-3 rounded-xl bg-[#111111] border border-white/10 text-sm text-[#F5F5F3] placeholder:text-[#666662] focus:border-[#FF350D] focus:outline-none transition-colors resize-none"
+                  aria-invalid={Boolean(fieldErrors.message)}
+                  aria-describedby={fieldErrors.message ? 'contact-message-error' : undefined}
+                  className={`w-full px-4 py-3 rounded-xl bg-canvas border ${fieldErrors.message ? 'border-error focus:border-error' : 'border-line-strong focus:border-accent'} text-sm text-primary placeholder:text-faint focus:outline-none transition-colors resize-none`}
                 />
+                {fieldErrors.message && <p id="contact-message-error" className="text-xs text-error">{fieldErrors.message}</p>}
               </div>
 
               {error && (
                 <div
                   role="alert"
-                  className="px-4 py-3 rounded-xl bg-[#FF350D]/12 border border-[#FF350D]/30 text-xs sm:text-sm text-[#FF907A]"
+                  className="px-4 py-3 rounded-xl bg-error/10 border border-error/30 text-xs sm:text-sm text-error"
                 >
                   {error}
                 </div>
               )}
 
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
-                <span className="text-xs text-[#8A8A85]">
+                <span className="text-xs text-subtle">
                   This prepares an email draft; it will not send automatically.
                 </span>
                 <motion.button
                   type="submit"
-                  whileTap={{ scale: 0.97 }}
-                  className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-[#FF350D] hover:bg-[#E62E09] text-white text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
+                  whileTap={reducedMotion ? undefined : { scale: 0.97 }}
+                  className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-accent hover:bg-accent-hover text-accent-foreground text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
                 >
                   <span>Prepare Email</span>
                   <Send className="w-4 h-4" />

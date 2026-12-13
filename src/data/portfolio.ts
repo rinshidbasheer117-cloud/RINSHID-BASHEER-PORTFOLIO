@@ -78,7 +78,7 @@ export const ASSETS = {
   noirShadesSuit: '/assets/aistudio/file_00000000842481f4987ce3b93afb7ba1_05d7e357.png',
   bronzeElevator: '/assets/aistudio/file_00000000cb648211ae6938c3d0078a4c_79c31652.png',
   bwChestRig: '/assets/aistudio/Screenshot_20261212-075543_33bffbc0.png',
-  bwHeadshot: '/assets/aistudio/0545034604_1eb9a394.jpg',
+  bwHeadshot: '/assets/aistudio/contact-portrait.jpg',
 
   // Startup brand
   arcIndustriesLogo: '/assets/branding/arc-industries-logo.svg',

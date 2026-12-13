@@ -6,6 +6,8 @@ import {
   ChevronRight,
   Plus,
   Minus,
+  Pause,
+  Play,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
@@ -20,7 +22,11 @@ import {
 } from '../data/portfolio';
 import { ResilientImage } from '../components/ResilientImage';
 import { ProjectCardVisual } from '../components/ProjectCardVisual';
-import { MaskReveal, ScrollReveal } from '../components/MotionPrimitives';
+import {
+  MaskReveal,
+  ScrollReveal,
+  usePortfolioReducedMotion,
+} from '../components/MotionPrimitives';
 import {
   MOTION_DURATION,
   MOTION_EASE,
@@ -34,28 +40,122 @@ interface OverviewPageProps {
 }
 
 const TAB_DURATION_MS = 6500;
+const DISCIPLINE_IMAGE_DIMENSIONS: Record<
+  (typeof DISCIPLINES)[number]['id'],
+  { width: number; height: number }
+> = {
+  'telemetry-motion': { width: 1024, height: 1536 },
+  'cycling-culture': { width: 1084, height: 1439 },
+  'visual-edits': { width: 256, height: 320 },
+  'field-capture': { width: 1084, height: 1337 },
+};
+
+function DisciplineCopy({
+  discipline,
+  onNavigate,
+}: {
+  discipline: (typeof DISCIPLINES)[number];
+  onNavigate: (page: PageId) => void;
+}) {
+  return (
+    <>
+      <div className="space-y-4">
+        <div className="text-xs font-mono text-[#9A9A95]">
+          Discipline {discipline.index} / 04
+        </div>
+        <h3 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#F5F5F3]">
+          {discipline.title}
+        </h3>
+        <p className="text-sm sm:text-base text-[#B5B5B0] leading-relaxed">
+          {discipline.summary}
+        </p>
+      </div>
+
+      <div className="space-y-4">
+        <div className="text-xs font-medium text-[#8A8A85]">
+          Key Focus Areas
+        </div>
+        <ul className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
+          {discipline.deliverables.map((line, i) => (
+            <li
+              key={line}
+              className="py-3 flex items-center justify-between gap-4 text-sm text-[#E5E5E0]"
+            >
+              <span className="min-w-0 flex-1">{line}</span>
+              <span className="shrink-0 font-mono text-xs text-[#7E7E79]">
+                0{i + 1}
+              </span>
+            </li>
+          ))}
+        </ul>
+
+        <div className="pt-2 flex flex-wrap items-center justify-between gap-3 max-[360px]:flex-col max-[360px]:items-start">
+          <div className="min-w-0 max-[360px]:w-full">
+            <div className="font-display text-xl font-semibold text-[#F5F5F3] tabular-nums break-words">
+              {discipline.focusStat}
+            </div>
+            <div className="text-xs text-[#8A8A85]">
+              {discipline.focusLabel}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('work')}
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#FF350D] hover:text-white transition-colors whitespace-nowrap shrink-0 max-[360px]:self-start"
+          >
+            <span>View Work</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+    </>
+  );
+}
 
 export function OverviewPage({
   onNavigate,
   onSelectProject,
 }: OverviewPageProps) {
   const [activeTab, setActiveTab] = useState(0);
-  const [tabPaused, setTabPaused] = useState(false);
+  const [manualPause, setManualPause] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+  const [isDocumentVisible, setIsDocumentVisible] = useState(true);
+  const [isInView, setIsInView] = useState(false);
   const [openFaqId, setOpenFaqId] = useState<string | null>(FAQS[0].id);
   const trackRef = useRef<HTMLDivElement | null>(null);
+  const disciplineCardRef = useRef<HTMLDivElement | null>(null);
+  const reducedMotion = usePortfolioReducedMotion();
+  const autoplayEnabled = !reducedMotion && !manualPause && !isHovered && !isFocused && isInView && isDocumentVisible;
 
   useEffect(() => {
-    if (tabPaused) return;
-    const reduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) return;
-
+    if (!autoplayEnabled) return;
     const timer = window.setInterval(() => {
       setActiveTab((prev) => (prev + 1) % DISCIPLINES.length);
     }, TAB_DURATION_MS);
     return () => window.clearInterval(timer);
-  }, [tabPaused, activeTab]);
+  }, [autoplayEnabled, activeTab]);
+
+  useEffect(() => {
+    const updateVisibility = () => setIsDocumentVisible(!document.hidden);
+    updateVisibility();
+    document.addEventListener('visibilitychange', updateVisibility);
+    return () => document.removeEventListener('visibilitychange', updateVisibility);
+  }, []);
+
+  useEffect(() => {
+    const target = disciplineCardRef.current;
+    if (!target) return;
+    if (!('IntersectionObserver' in window)) {
+      setIsInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      setIsInView(Boolean(entry?.isIntersecting));
+    }, { threshold: 0.15 });
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, []);
 
   const scrollTrack = (direction: 'left' | 'right') => {
     const el = trackRef.current;
@@ -63,7 +163,7 @@ export function OverviewPage({
     const step = Math.min(el.clientWidth * 0.82, 460);
     el.scrollBy({
       left: direction === 'right' ? step : -step,
-      behavior: 'smooth',
+      behavior: reducedMotion ? 'instant' : 'smooth',
     });
   };
 
@@ -73,7 +173,7 @@ export function OverviewPage({
     <div className="space-y-24 sm:space-y-32 pb-20 sm:pb-28">
       {/* 1. Split Hero + Full-Width Metric Strip */}
       <section className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-32">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch [@media(orientation:landscape)_and_(max-height:500px)]:grid-cols-2 [@media(orientation:landscape)_and_(max-height:500px)]:gap-4">
           {/* Left Typographic Anchor */}
           <div className="lg:col-span-7 flex flex-col justify-between bg-[#171717] border border-white/[0.08] rounded-2xl p-6 sm:p-10 lg:p-12">
             <div className="space-y-6">
@@ -99,7 +199,7 @@ export function OverviewPage({
                 type="button"
                 whileTap={{ scale: 0.97 }}
                 onClick={() => onNavigate('work')}
-                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-[#FF350D] hover:bg-[#E62E09] text-white text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-[#FF350D] hover:bg-[#E62E09] text-accent-foreground text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
               >
                 <span>Explore Selected Work</span>
                 <ArrowRight className="w-4 h-4" />
@@ -118,13 +218,15 @@ export function OverviewPage({
           </div>
 
           {/* Right Matched-Height Visual Anchor (Cycling Studio Portrait) */}
-          <div className="lg:col-span-5 relative rounded-2xl overflow-hidden bg-[#171717] border border-white/[0.08] min-h-[400px] sm:min-h-[480px] lg:min-h-0">
+          <div className="lg:col-span-5 relative min-w-0 w-full aspect-[4/5] rounded-2xl overflow-hidden bg-[#171717] border border-white/[0.08] sm:min-h-[480px] lg:aspect-auto lg:min-h-0 [@media(orientation:landscape)_and_(max-height:500px)]:min-h-0 [@media(orientation:landscape)_and_(max-height:500px)]:max-h-[65dvh] [@media(orientation:landscape)_and_(max-height:500px)]:max-w-[52dvh] [@media(orientation:landscape)_and_(max-height:500px)]:mx-auto">
             <ResilientImage
               src={ASSETS.studioBikeHero}
               alt="Rinshid Basheer seated on carbon road bike under diagonal studio light"
               objectPosition="center 24%"
               loading="eager"
-              className="w-full h-full object-cover lg:absolute lg:inset-0"
+              width={1632}
+              height={2048}
+              className="absolute inset-0 h-full w-full object-cover [@media(orientation:landscape)_and_(max-height:500px)]:object-contain"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent pointer-events-none" />
             <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between gap-4">
@@ -206,17 +308,39 @@ export function OverviewPage({
               Where cycling life, visual direction, and software craft meet.
             </h2>
           </div>
-          <p className="text-sm text-[#9A9A95] max-w-sm leading-relaxed">
-            Each discipline below connects to the real road rides, photo edits, and
-            interactive tools I am building.
-          </p>
+          <div className="flex flex-col items-start gap-3 md:items-end">
+            <p className="text-sm text-[#9A9A95] max-w-sm leading-relaxed">
+              Each discipline below connects to the real road rides, photo edits, and
+              interactive tools I am building.
+            </p>
+            <button
+              type="button"
+              aria-pressed={manualPause}
+              aria-label={reducedMotion
+                ? 'Discipline autoplay is disabled while reduced motion is active'
+                : manualPause ? 'Resume discipline autoplay' : 'Pause discipline autoplay'}
+              disabled={reducedMotion}
+              onClick={() => setManualPause((paused) => !paused)}
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-3.5 text-xs font-medium text-[#D5D5D0] hover:border-[#FF350D] hover:text-white disabled:cursor-not-allowed disabled:opacity-70"
+            >
+              {reducedMotion ? <Pause className="h-4 w-4" /> : manualPause ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+              {reducedMotion ? 'Reduced Motion' : manualPause ? 'Resume autoplay' : 'Pause autoplay'}
+            </button>
+          </div>
         </div>
 
-        <div
-          onMouseEnter={() => setTabPaused(true)}
-          onMouseLeave={() => setTabPaused(false)}
-          className="bg-[#171717] border border-white/[0.08] rounded-2xl overflow-hidden"
-        >
+          <div
+            ref={disciplineCardRef}
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
+            onFocus={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setIsFocused(true);
+            }}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setIsFocused(false);
+            }}
+            className="bg-[#171717] border border-white/[0.08] rounded-2xl overflow-hidden"
+          >
           {/* Interactive Tab Bar with Live Timer Progress */}
           <div
             role="tablist"
@@ -231,7 +355,10 @@ export function OverviewPage({
                   type="button"
                   role="tab"
                   aria-selected={isSelected}
-                  onClick={() => setActiveTab(idx)}
+                  onClick={() => {
+                    setActiveTab(idx);
+                    setManualPause(true);
+                  }}
                   className={`relative text-left px-5 py-4 sm:px-6 sm:py-5 transition-colors border-r border-b lg:border-b-0 last:border-r-0 border-white/[0.07] ${
                     isSelected
                       ? 'bg-[#1E1E1E] text-[#F5F5F3]'
@@ -253,11 +380,11 @@ export function OverviewPage({
                   {isSelected && (
                     <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-white/10 overflow-hidden">
                       <motion.div
-                        key={`progress-${activeTab}-${tabPaused}`}
-                        initial={{ scaleX: 0 }}
+                        key={`progress-${activeTab}-${autoplayEnabled}`}
+                        initial={reducedMotion ? false : { scaleX: 0 }}
                         animate={{ scaleX: 1 }}
                         transition={{
-                          duration: tabPaused ? 0.2 : TAB_DURATION_MS / 1000,
+                          duration: autoplayEnabled ? TAB_DURATION_MS / 1000 : 0,
                           ease: 'linear',
                         }}
                         style={{ transformOrigin: 'left center' }}
@@ -278,95 +405,88 @@ export function OverviewPage({
               className="card-ambient-a pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full blur-[110px] opacity-55 transition-colors duration-700"
             />
 
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={currentDiscipline.id}
-                initial={{ opacity: 0, y: 14 }}
-                animate={{
-                  opacity: 1,
-                  y: 0,
-                  transition: {
-                    duration: MOTION_DURATION.lg,
-                    ease: MOTION_EASE.expoOut,
-                  },
-                }}
-                exit={{
-                  opacity: 0,
-                  y: -10,
-                  transition: {
-                    duration: MOTION_DURATION.sm,
-                    ease: MOTION_EASE.exit,
-                  },
-                }}
-                className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 p-6 sm:p-10 items-stretch"
-              >
-                <div className="lg:col-span-6 flex flex-col justify-between space-y-8">
-                  <div className="space-y-4">
-                    <div className="text-xs font-mono text-[#9A9A95]">
-                      Discipline {currentDiscipline.index} / 04
+            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 p-6 sm:p-10 items-stretch [@media(orientation:landscape)_and_(max-height:500px)]:grid-cols-2 [@media(orientation:landscape)_and_(max-height:500px)]:gap-4 [@media(orientation:landscape)_and_(max-height:500px)]:p-4">
+              <div className="relative lg:col-span-6">
+                <div aria-hidden="true" className="invisible grid pointer-events-none">
+                  {DISCIPLINES.map((discipline) => (
+                    <div
+                      key={discipline.id}
+                      style={{ gridArea: '1 / 1' }}
+                      className="min-w-0 w-full flex flex-col justify-between space-y-8"
+                    >
+                      <DisciplineCopy discipline={discipline} onNavigate={onNavigate} />
                     </div>
-                    <h3 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#F5F5F3]">
-                      {currentDiscipline.title}
-                    </h3>
-                    <p className="text-sm sm:text-base text-[#B5B5B0] leading-relaxed">
-                      {currentDiscipline.summary}
-                    </p>
-                  </div>
-
-                  <div className="space-y-4">
-                    <div className="text-xs font-medium text-[#8A8A85]">
-                      Key Focus Areas
-                    </div>
-                    <ul className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
-                      {currentDiscipline.deliverables.map((line, i) => (
-                        <li
-                          key={line}
-                          className="py-3 flex items-center justify-between gap-4 text-sm text-[#E5E5E0]"
-                        >
-                          <span>{line}</span>
-                          <span className="font-mono text-xs text-[#7E7E79]">
-                            0{i + 1}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-
-                    <div className="pt-2 flex items-center justify-between">
-                      <div>
-                        <div className="font-display text-xl font-semibold text-[#F5F5F3] tabular-nums">
-                          {currentDiscipline.focusStat}
-                        </div>
-                        <div className="text-xs text-[#8A8A85]">
-                          {currentDiscipline.focusLabel}
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => onNavigate('work')}
-                        className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#FF350D] hover:text-white transition-colors whitespace-nowrap shrink-0"
-                      >
-                        <span>View Work</span>
-                        <ArrowRight className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
+                  ))}
                 </div>
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={currentDiscipline.id}
+                    initial={reducedMotion ? false : { opacity: 0, y: 14 }}
+                    animate={reducedMotion ? undefined : {
+                      opacity: 1,
+                      y: 0,
+                      transition: {
+                        duration: MOTION_DURATION.lg,
+                        ease: MOTION_EASE.expoOut,
+                      },
+                    }}
+                    exit={reducedMotion ? undefined : {
+                      opacity: 0,
+                      y: -10,
+                      transition: {
+                        duration: MOTION_DURATION.sm,
+                        ease: MOTION_EASE.exit,
+                      },
+                    }}
+                    className="absolute inset-0 flex flex-col justify-between space-y-8"
+                  >
+                    <DisciplineCopy
+                      discipline={currentDiscipline}
+                      onNavigate={onNavigate}
+                    />
+                  </motion.div>
+                </AnimatePresence>
+              </div>
 
-                <div className="lg:col-span-6 relative rounded-xl overflow-hidden bg-[#111111] border border-white/[0.08] min-h-[300px] sm:min-h-[380px]">
-                  <ResilientImage
-                    src={currentDiscipline.image}
-                    alt={currentDiscipline.imageAlt}
-                    objectPosition="center 22%"
-                    className="w-full h-full object-cover lg:absolute lg:inset-0"
-                  />
-                  <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/80 via-black/35 to-transparent pointer-events-none">
-                    <span className="text-xs text-[#D5D5D0]">
-                      {currentDiscipline.sceneCredit}
-                    </span>
-                  </div>
-                </div>
-              </motion.div>
-            </AnimatePresence>
+              <div className="relative min-w-0 mx-auto w-full lg:col-span-6 aspect-[3/4] rounded-xl overflow-hidden bg-[#111111] border border-white/[0.08] [@media(orientation:landscape)_and_(max-height:500px)]:max-h-[65dvh] [@media(orientation:landscape)_and_(max-height:500px)]:max-w-[48.75dvh]">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={currentDiscipline.id}
+                    initial={reducedMotion ? false : { opacity: 0, y: 14 }}
+                    animate={reducedMotion ? undefined : {
+                      opacity: 1,
+                      y: 0,
+                      transition: {
+                        duration: MOTION_DURATION.lg,
+                        ease: MOTION_EASE.expoOut,
+                      },
+                    }}
+                    exit={reducedMotion ? undefined : {
+                      opacity: 0,
+                      y: -10,
+                      transition: {
+                        duration: MOTION_DURATION.sm,
+                        ease: MOTION_EASE.exit,
+                      },
+                    }}
+                    className="absolute inset-0"
+                  >
+                    <ResilientImage
+                      src={currentDiscipline.image}
+                      alt={currentDiscipline.imageAlt}
+                      objectPosition="center 22%"
+                      {...DISCIPLINE_IMAGE_DIMENSIONS[currentDiscipline.id]}
+                      className={`absolute inset-0 h-full w-full ${currentDiscipline.id === 'telemetry-motion' ? 'object-contain' : 'object-cover'} [@media(orientation:landscape)_and_(max-height:500px)]:object-contain`}
+                    />
+                    <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/80 via-black/35 to-transparent pointer-events-none">
+                      <span className="text-xs text-[#D5D5D0]">
+                        {currentDiscipline.sceneCredit}
+                      </span>
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -550,7 +670,7 @@ export function OverviewPage({
                       <span
                         className={`inline-flex items-center justify-center w-9 h-9 rounded-lg border shrink-0 transition-colors ${
                           isOpen
-                            ? 'bg-[#FF350D] border-[#FF350D] text-white'
+                            ? 'bg-[#FF350D] border-[#FF350D] text-accent-foreground'
                             : 'bg-[#191919] border-white/10 text-[#9A9A95] group-hover:text-white'
                         }`}
                       >
@@ -565,8 +685,8 @@ export function OverviewPage({
                     <AnimatePresence initial={false}>
                       {isOpen && (
                         <motion.div
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{
+                          initial={reducedMotion ? false : { opacity: 0, height: 0 }}
+                          animate={reducedMotion ? undefined : {
                             opacity: 1,
                             height: 'auto',
                             transition: {
@@ -574,7 +694,7 @@ export function OverviewPage({
                               ease: MOTION_EASE.expoOut,
                             },
                           }}
-                          exit={{
+                          exit={reducedMotion ? undefined : {
                             opacity: 0,
                             height: 0,
                             transition: {
@@ -627,7 +747,7 @@ export function OverviewPage({
                 type="button"
                 whileTap={{ scale: 0.97 }}
                 onClick={() => onNavigate('contact')}
-                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-[#FF350D] hover:bg-[#E62E09] text-white text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-[#FF350D] hover:bg-[#E62E09] text-accent-foreground text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
               >
                 <span>Start a Conversation</span>
                 <ArrowRight className="w-4 h-4" />

@@ -3,7 +3,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { motion } from 'motion/react';
 import { PROJECTS, type ProjectCategory, type ProjectItem } from '../data/portfolio';
 import { ProjectCardVisual } from '../components/ProjectCardVisual';
-import { MaskReveal } from '../components/MotionPrimitives';
+import { MaskReveal, usePortfolioReducedMotion } from '../components/MotionPrimitives';
 import {
   MOTION_DURATION,
   MOTION_EASE,
@@ -23,6 +23,7 @@ const CATEGORIES: ('All' | ProjectCategory)[] = [
 
 export function WorkPage({ onSelectProject }: WorkPageProps) {
   const [filter, setFilter] = useState<'All' | ProjectCategory>('All');
+  const reducedMotion = usePortfolioReducedMotion();
 
   const filtered =
     filter === 'All'
@@ -32,17 +33,17 @@ export function WorkPage({ onSelectProject }: WorkPageProps) {
   return (
     <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-36 pb-20 sm:pb-28 space-y-12">
       {/* Header + Filter Controls */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-8 border-b border-white/[0.08]">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-8 border-b border-line">
         <div className="space-y-4 max-w-2xl">
-          <div className="text-xs font-medium text-[#FF350D]">
+          <div className="text-xs font-medium text-accent">
             Selected Work · {String(PROJECTS.length).padStart(2, '0')} Projects
           </div>
           <MaskReveal delay={MOTION_STAGGER.tight}>
-            <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight leading-[1.06] text-[#F5F5F3]">
+            <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight leading-[1.06] text-primary">
               Cycling analysis, focus tools, and visual work.
             </h1>
           </MaskReveal>
-          <p className="text-sm sm:text-base text-[#A8A8A3] leading-relaxed">
+          <p className="text-sm sm:text-base text-muted leading-relaxed">
             Open a project for its details. Two ARC projects show captured app screens;
             previews without repository screenshots are clearly labeled mockups.
           </p>
@@ -52,7 +53,7 @@ export function WorkPage({ onSelectProject }: WorkPageProps) {
         <div
           role="group"
           aria-label="Filter projects by category"
-          className="inline-flex flex-wrap items-center gap-1 p-1.5 bg-[#171717] border border-white/[0.08] rounded-xl self-start lg:self-end"
+          className="inline-flex flex-wrap items-center gap-1 p-1.5 bg-surface border border-line rounded-xl self-start lg:self-end"
         >
           {CATEGORIES.map((category) => {
             const active = filter === category;
@@ -64,8 +65,8 @@ export function WorkPage({ onSelectProject }: WorkPageProps) {
                 aria-pressed={active}
                 className={`inline-flex min-h-11 items-center justify-center px-3.5 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                   active
-                    ? 'bg-[#FF350D] text-white'
-                    : 'text-[#9A9A95] hover:text-[#F5F5F3]'
+                    ? 'bg-accent text-accent-foreground font-semibold'
+                    : 'text-subtle hover:text-primary'
                 }`}
               >
                 {category}
@@ -84,10 +85,11 @@ export function WorkPage({ onSelectProject }: WorkPageProps) {
           return (
             <motion.article
               key={project.id}
-              layout
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              whileHover={{ y: -4 }}
+              layout={!reducedMotion}
+              layoutId={reducedMotion ? undefined : `project-card-${project.id}`}
+              initial={reducedMotion ? false : { opacity: 0, y: 26, scale: 0.985 }}
+              animate={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+              whileHover={reducedMotion ? undefined : { y: -6, scale: 1.006 }}
               transition={{
                 duration: MOTION_DURATION.lg,
                 delay: idx * MOTION_STAGGER.tight,
@@ -105,7 +107,7 @@ export function WorkPage({ onSelectProject }: WorkPageProps) {
               tabIndex={0}
               aria-haspopup="dialog"
               aria-label={`Open ${project.title} project details`}
-              className={`group relative rounded-2xl overflow-hidden bg-[#171717] border border-white/[0.08] hover:border-white/20 transition-colors cursor-pointer ${
+              className={`group relative rounded-2xl overflow-hidden bg-surface border border-line hover:border-line-strong transition-colors cursor-pointer ${
                 isFullWidthShowcase
                   ? 'md:col-span-12 grid grid-cols-1 lg:grid-cols-12'
                   : 'md:col-span-6 flex flex-col'
@@ -133,8 +135,8 @@ export function WorkPage({ onSelectProject }: WorkPageProps) {
                 }`}
               >
                 <div className="space-y-3">
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#9A9A95]">
-                    <span className="font-mono text-[#FF350D]">{project.index}</span>
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-subtle">
+                    <span className="font-mono text-accent">{project.index}</span>
                     <span aria-hidden="true">·</span>
                     <span>{project.category}</span>
                     {project.year && (
@@ -145,22 +147,22 @@ export function WorkPage({ onSelectProject }: WorkPageProps) {
                     )}
                   </div>
 
-                  <h2 className="font-display text-2xl font-semibold tracking-tight text-[#F5F5F3]">
+                  <h2 className="font-display text-2xl font-semibold tracking-tight text-primary">
                     {project.title}
                   </h2>
 
-                  <p className="text-sm text-[#A8A8A3] leading-relaxed">
+                  <p className="text-sm text-muted leading-relaxed">
                     {project.summary}
                   </p>
                 </div>
 
                 <div className="space-y-4">
-                  <div className="text-xs text-[#8A8A85]">
+                  <div className="text-xs text-subtle">
                     {project.tools.join(' · ')}
                   </div>
 
-                  <div className="pt-4 border-t border-white/[0.08] flex items-center justify-between text-xs sm:text-sm font-medium">
-                    <span className="text-[#F5F5F3]">
+                  <div className="pt-4 border-t border-line flex items-center justify-between text-xs sm:text-sm font-medium">
+                    <span className="text-primary">
                       {project.interactiveDemo
                         ? 'Launch Interactive Preview'
                         : project.visualMode === 'screenshot-gallery'
@@ -169,7 +171,7 @@ export function WorkPage({ onSelectProject }: WorkPageProps) {
                         ? 'Inspect Artwork Study'
                         : 'Open Project Details'}
                     </span>
-                    <ArrowUpRight className="w-4 h-4 text-[#FF350D] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    <ArrowUpRight className="w-4 h-4 text-accent transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </div>
                 </div>
               </div>

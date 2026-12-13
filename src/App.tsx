@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import {
   AnimatePresence,
+  LayoutGroup,
   motion,
   MotionConfig,
-  useReducedMotion,
 } from 'motion/react';
 import type { PageId, ProjectItem } from './data/portfolio';
 import {
@@ -20,8 +20,18 @@ import { WorkPage } from './pages/WorkPage';
 import { VisualsPage } from './pages/VisualsPage';
 import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
+import { MotionPreferenceProvider } from './components/MotionPrimitives';
+
+type Theme = 'dark' | 'light';
+type MotionPreference = 'system' | 'reduce';
 
 const VALID_PAGES: PageId[] = ['overview', 'work', 'visuals', 'about', 'contact'];
+
+interface PortfolioShellProps {
+  motionPreference: MotionPreference;
+  systemReducedMotion: boolean;
+  onMotionPreferenceChange: (preference: MotionPreference) => void;
+}
 
 function getPageFromHash(): PageId {
   if (typeof window === 'undefined') return 'overview';
@@ -33,21 +43,26 @@ const pageVariants = {
   initial: (dir: 1 | -1) => ({
     opacity: 0,
     x: dir * 24,
-    y: 10,
+    y: 14,
+    scale: 0.992,
+    clipPath: 'inset(0% 0% 5% 0% round 18px)',
   }),
   animate: {
     opacity: 1,
     x: 0,
     y: 0,
+    scale: 1,
+    clipPath: 'inset(0% 0% 0% 0% round 0px)',
     transition: {
-      duration: MOTION_DURATION.lg,
+      duration: MOTION_DURATION.xl,
       ease: MOTION_EASE.expoOut,
     },
   },
   exit: (dir: 1 | -1) => ({
     opacity: 0,
-    x: dir * -18,
-    y: -6,
+    x: dir * -14,
+    y: -5,
+    scale: 0.996,
     transition: {
       duration: MOTION_DURATION.md,
       ease: MOTION_EASE.exit,
@@ -55,27 +70,42 @@ const pageVariants = {
   }),
 };
 
-function PortfolioShell() {
+function PortfolioShell({
+  motionPreference,
+  systemReducedMotion,
+  onMotionPreferenceChange,
+}: PortfolioShellProps) {
   const [activePage, setActivePage] = useState<PageId>(getPageFromHash);
   const [navDirection, setNavDirection] = useState<1 | -1>(1);
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [transitionKey, setTransitionKey] = useState(0);
-  const prefersReduced = useReducedMotion();
+  const [theme, setTheme] = useState<Theme>('dark');
+  const reducedMotion = motionPreference === 'reduce' || systemReducedMotion;
   const [isLoading, setIsLoading] = useState(true);
 
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset.motion = reducedMotion ? 'reduce' : 'full';
+    document.documentElement.style.colorScheme = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute(
+      'content',
+      theme === 'light' ? '#f4f1ec' : '#111111',
+    );
+  }, [theme, motionPreference, reducedMotion]);
+
   useEffect(() => {
-    if (prefersReduced) {
+    if (reducedMotion) {
       setIsLoading(false);
       return;
     }
     const timeout = window.setTimeout(() => setIsLoading(false), 850);
     return () => window.clearTimeout(timeout);
-  }, [prefersReduced]);
+  }, [reducedMotion]);
 
   const navigate = useCallback((nextPage: PageId) => {
     setActivePage((prevPage) => {
       if (prevPage === nextPage) {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({ top: 0, behavior: reducedMotion ? 'instant' : 'smooth' });
         return prevPage;
       }
       setNavDirection(getNavigationDirection(prevPage, nextPage));
@@ -86,7 +116,7 @@ function PortfolioShell() {
       window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
       return nextPage;
     });
-  }, []);
+  }, [reducedMotion]);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -103,95 +133,118 @@ function PortfolioShell() {
   }, []);
 
   return (
-    <div aria-busy={isLoading} className="min-h-screen bg-[#111111] text-[#F5F5F3] flex flex-col">
-      <AnimatePresence>
-        {isLoading && (
-          <LoadingScreen key="portfolio-loader" reducedMotion={Boolean(prefersReduced)} />
-        )}
-      </AnimatePresence>
-
-      {/* Directional handoff signal wipe strictly during page transitions (non-blocking) */}
-      <AnimatePresence>
-        {!prefersReduced && transitionKey > 0 && (
-          <motion.div
-            key={`handoff-bar-${transitionKey}`}
-            initial={{ scaleX: 0, opacity: 1 }}
-            animate={{ scaleX: 1, opacity: [1, 1, 0] }}
-            transition={{
-              duration: MOTION_DURATION.xl,
-              ease: MOTION_EASE.expoOut,
-              times: [0, 0.72, 1],
-            }}
-            style={{
-              transformOrigin: navDirection === 1 ? 'left center' : 'right center',
-            }}
-            className="fixed top-0 left-0 right-0 h-[2px] bg-[#FF350D] z-50 pointer-events-none"
-          />
-        )}
-      </AnimatePresence>
-
-      {/* Brief subtle directional curtain veil at transition handoff */}
-      <AnimatePresence>
-        {!prefersReduced && transitionKey > 0 && (
-          <motion.div
-            key={`handoff-veil-${transitionKey}`}
-            initial={{ scaleY: 0, opacity: 0.4 }}
-            animate={{ scaleY: [0, 1, 0], opacity: [0.35, 0.25, 0] }}
-            transition={{
-              duration: MOTION_DURATION.lg,
-              ease: MOTION_EASE.expoOut,
-            }}
-            style={{
-              transformOrigin: navDirection === 1 ? 'top center' : 'bottom center',
-            }}
-            className="fixed inset-0 bg-[#0A0A0A] z-30 pointer-events-none"
-          />
-        )}
-      </AnimatePresence>
-
-      <Navbar activePage={activePage} onNavigate={navigate} />
-
-      <main className="flex-1 overflow-x-clip">
-        <AnimatePresence mode="wait" custom={navDirection}>
-          <motion.div
-            key={activePage}
-            custom={navDirection}
-            variants={prefersReduced ? undefined : pageVariants}
-            initial={prefersReduced ? false : 'initial'}
-            animate={prefersReduced ? undefined : 'animate'}
-            exit={prefersReduced ? undefined : 'exit'}
-          >
-            {activePage === 'overview' && (
-              <OverviewPage
-                onNavigate={navigate}
-                onSelectProject={setSelectedProject}
-              />
-            )}
-            {activePage === 'work' && (
-              <WorkPage onSelectProject={setSelectedProject} />
-            )}
-            {activePage === 'visuals' && <VisualsPage />}
-            {activePage === 'about' && <AboutPage onNavigate={navigate} />}
-            {activePage === 'contact' && <ContactPage />}
-          </motion.div>
+    <LayoutGroup id="portfolio-shell">
+      <div aria-busy={isLoading} className="min-h-screen bg-canvas text-primary flex flex-col">
+        <AnimatePresence>
+          {isLoading && (
+            <LoadingScreen key="portfolio-loader" reducedMotion={reducedMotion} />
+          )}
         </AnimatePresence>
-      </main>
 
-      <Footer onNavigate={navigate} />
+        {/* Directional signal handoff: a short accent wipe marks page continuity. */}
+        <AnimatePresence>
+          {!reducedMotion && transitionKey > 0 && (
+            <motion.div
+              key={`handoff-bar-${transitionKey}`}
+              initial={{ scaleX: 0, opacity: 1 }}
+              animate={{ scaleX: 1, opacity: [1, 1, 0] }}
+              transition={{
+                duration: MOTION_DURATION.xl,
+                ease: MOTION_EASE.expoOut,
+                times: [0, 0.72, 1],
+              }}
+              style={{ transformOrigin: navDirection === 1 ? 'left center' : 'right center' }}
+              className="fixed top-0 left-0 right-0 h-[2px] bg-accent z-50 pointer-events-none"
+            />
+          )}
+        </AnimatePresence>
 
-      <ProjectModal
-        project={selectedProject}
-        onClose={() => setSelectedProject(null)}
-        onSelectProject={setSelectedProject}
-      />
-    </div>
+        <AnimatePresence>
+          {!reducedMotion && transitionKey > 0 && (
+            <motion.div
+              key={`handoff-veil-${transitionKey}`}
+              initial={{ scaleY: 0, opacity: 0.28 }}
+              animate={{ scaleY: [0, 1, 0], opacity: [0.25, 0.18, 0] }}
+              transition={{ duration: MOTION_DURATION.lg, ease: MOTION_EASE.expoOut }}
+              style={{ transformOrigin: navDirection === 1 ? 'top center' : 'bottom center' }}
+              className="fixed inset-0 bg-inset z-30 pointer-events-none"
+            />
+          )}
+        </AnimatePresence>
+
+        <Navbar
+          activePage={activePage}
+          onNavigate={navigate}
+          theme={theme}
+          onThemeChange={() => setTheme((current) => current === 'dark' ? 'light' : 'dark')}
+          motionPreference={motionPreference}
+          onMotionPreferenceChange={onMotionPreferenceChange}
+          systemReducedMotion={systemReducedMotion}
+        />
+
+        <main className="flex-1 overflow-x-clip">
+          <AnimatePresence mode="wait" custom={navDirection}>
+            <motion.div
+              key={activePage}
+              custom={navDirection}
+              variants={reducedMotion ? undefined : pageVariants}
+              initial={reducedMotion ? false : 'initial'}
+              animate={reducedMotion ? undefined : 'animate'}
+              exit={reducedMotion ? undefined : 'exit'}
+              className={activePage === 'overview' ? 'legacy-overview-theme' : undefined}
+            >
+              {activePage === 'overview' && (
+                <OverviewPage
+                  onNavigate={navigate}
+                  onSelectProject={setSelectedProject}
+                />
+              )}
+              {activePage === 'work' && (
+                <WorkPage onSelectProject={setSelectedProject} />
+              )}
+              {activePage === 'visuals' && <VisualsPage />}
+              {activePage === 'about' && <AboutPage onNavigate={navigate} />}
+              {activePage === 'contact' && <ContactPage />}
+            </motion.div>
+          </AnimatePresence>
+        </main>
+
+        <Footer onNavigate={navigate} />
+
+        <ProjectModal
+          project={selectedProject}
+          onClose={() => setSelectedProject(null)}
+          onSelectProject={setSelectedProject}
+        />
+      </div>
+    </LayoutGroup>
   );
 }
 
 export default function App() {
+  const [motionPreference, setMotionPreference] = useState<MotionPreference>('system');
+  const [systemReducedMotion, setSystemReducedMotion] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
+
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setSystemReducedMotion(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+
+  const shouldReduceMotion = motionPreference === 'reduce' || systemReducedMotion;
   return (
-    <MotionConfig reducedMotion="user">
-      <PortfolioShell />
-    </MotionConfig>
+    <MotionPreferenceProvider reducedMotion={shouldReduceMotion}>
+      <MotionConfig reducedMotion={shouldReduceMotion ? 'always' : 'never'}>
+        <PortfolioShell
+          motionPreference={motionPreference}
+          systemReducedMotion={systemReducedMotion}
+          onMotionPreferenceChange={setMotionPreference}
+        />
+      </MotionConfig>
+    </MotionPreferenceProvider>
   );
 }

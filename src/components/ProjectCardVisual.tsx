@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { usePortfolioReducedMotion } from './MotionPrimitives';
 import type { ProjectItem } from '../data/portfolio';
 import { ResilientImage } from './ResilientImage';
 
@@ -15,18 +16,40 @@ function TelemetryCardMockup({
   compact?: boolean;
 }) {
   const [tick, setTick] = useState(0);
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const [isDocumentVisible, setIsDocumentVisible] = useState(true);
+  const [isInView, setIsInView] = useState(false);
+  const reducedMotion = usePortfolioReducedMotion();
+  const canTick = !reducedMotion && isDocumentVisible && isInView;
 
   useEffect(() => {
-    const reduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) return;
+    const updateVisibility = () => setIsDocumentVisible(!document.hidden);
+    updateVisibility();
+    document.addEventListener('visibilitychange', updateVisibility);
+    return () => document.removeEventListener('visibilitychange', updateVisibility);
+  }, []);
 
+  useEffect(() => {
+    const target = cardRef.current;
+    if (!target) return;
+    if (!('IntersectionObserver' in window)) {
+      setIsInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      setIsInView(Boolean(entry?.isIntersecting));
+    }, { threshold: 0.1 });
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!canTick) return;
     const id = window.setInterval(() => {
       setTick((t) => (t + 1) % 6);
     }, 1400);
     return () => window.clearInterval(id);
-  }, []);
+  }, [canTick]);
 
   const speeds = [38.2, 38.9, 39.4, 40.1, 39.6, 38.7];
   const cadences = [91, 93, 94, 96, 94, 92];
@@ -35,6 +58,7 @@ function TelemetryCardMockup({
 
   return (
     <div
+      ref={cardRef}
       className={`relative w-full ${
         compact ? 'h-64 sm:h-72' : 'h-72 sm:h-80'
       } bg-[#0D0D0D] overflow-hidden p-5 sm:p-6 flex flex-col justify-between border-b border-white/[0.06]`}
