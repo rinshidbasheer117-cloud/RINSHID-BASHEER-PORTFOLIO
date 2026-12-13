@@ -80,7 +80,8 @@ export function VisualsPage() {
                   setSeries(tab.id);
                   setLightboxIdx(null);
                 }}
-                className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                aria-pressed={active}
+                className={`inline-flex min-h-11 items-center justify-center px-3.5 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                   active
                     ? 'bg-[#FF350D] text-white'
                     : 'text-[#9A9A95] hover:text-[#F5F5F3]'
@@ -113,6 +114,16 @@ export function VisualsPage() {
               ease: MOTION_EASE.expoOut,
             }}
             onClick={() => setLightboxIdx(idx)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                setLightboxIdx(idx);
+              }
+            }}
+            role="button"
+            tabIndex={0}
+            aria-haspopup="dialog"
+            aria-label={`Open ${item.title} in fullscreen`}
             className="break-inside-avoid group relative rounded-2xl overflow-hidden bg-[#171717] border border-white/[0.08] hover:border-white/25 transition-colors cursor-pointer"
           >
             <div

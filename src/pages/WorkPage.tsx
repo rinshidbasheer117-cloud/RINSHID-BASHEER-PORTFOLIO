@@ -35,17 +35,16 @@ export function WorkPage({ onSelectProject }: WorkPageProps) {
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-8 border-b border-white/[0.08]">
         <div className="space-y-4 max-w-2xl">
           <div className="text-xs font-medium text-[#FF350D]">
-            Selected Work · 0{PROJECTS.length} Builds
+            Selected Work · {String(PROJECTS.length).padStart(2, '0')} Projects
           </div>
           <MaskReveal delay={MOTION_STAGGER.tight}>
             <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight leading-[1.06] text-[#F5F5F3]">
-              Interactive cycling tools and visual concept art.
+              Cycling analysis, focus tools, and visual work.
             </h1>
           </MaskReveal>
           <p className="text-sm sm:text-base text-[#A8A8A3] leading-relaxed">
-            Each software build below is previewed through a live UI mockup rather than
-            placeholder photography. Click any card to open its full interactive demo or
-            artwork breakdown.
+            Open a project for its details. Two ARC projects show captured app screens;
+            previews without repository screenshots are clearly labeled mockups.
           </p>
         </div>
 
@@ -62,7 +61,8 @@ export function WorkPage({ onSelectProject }: WorkPageProps) {
                 key={category}
                 type="button"
                 onClick={() => setFilter(category)}
-                className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                aria-pressed={active}
+                className={`inline-flex min-h-11 items-center justify-center px-3.5 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                   active
                     ? 'bg-[#FF350D] text-white'
                     : 'text-[#9A9A95] hover:text-[#F5F5F3]'
@@ -95,6 +95,16 @@ export function WorkPage({ onSelectProject }: WorkPageProps) {
                 layout: MOTION_SPRING.settle,
               }}
               onClick={() => onSelectProject(project)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  onSelectProject(project);
+                }
+              }}
+              role="button"
+              tabIndex={0}
+              aria-haspopup="dialog"
+              aria-label={`Open ${project.title} project details`}
               className={`group relative rounded-2xl overflow-hidden bg-[#171717] border border-white/[0.08] hover:border-white/20 transition-colors cursor-pointer ${
                 isFullWidthShowcase
                   ? 'md:col-span-12 grid grid-cols-1 lg:grid-cols-12'
@@ -127,8 +137,12 @@ export function WorkPage({ onSelectProject }: WorkPageProps) {
                     <span className="font-mono text-[#FF350D]">{project.index}</span>
                     <span aria-hidden="true">·</span>
                     <span>{project.category}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="font-mono tabular-nums">{project.year}</span>
+                    {project.year && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-mono tabular-nums">{project.year}</span>
+                      </>
+                    )}
                   </div>
 
                   <h2 className="font-display text-2xl font-semibold tracking-tight text-[#F5F5F3]">
@@ -149,7 +163,11 @@ export function WorkPage({ onSelectProject }: WorkPageProps) {
                     <span className="text-[#F5F5F3]">
                       {project.interactiveDemo
                         ? 'Launch Interactive Preview'
-                        : 'Inspect Artwork Study'}
+                        : project.visualMode === 'screenshot-gallery'
+                        ? 'View App Screenshots'
+                        : project.visualMode === 'visual-art-diptych'
+                        ? 'Inspect Artwork Study'
+                        : 'Open Project Details'}
                     </span>
                     <ArrowUpRight className="w-4 h-4 text-[#FF350D] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </div>

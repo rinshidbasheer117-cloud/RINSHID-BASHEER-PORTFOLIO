@@ -4,6 +4,9 @@ export type ProjectCategory = 'Interactive Apps' | 'Visual Edits';
 export type ProjectVisualMode =
   | 'telemetry-mockup'
   | 'inventory-mockup'
+  | 'focus-flow-mockup'
+  | 'cycleworks-mockup'
+  | 'screenshot-gallery'
   | 'visual-art-diptych';
 
 export type GallerySeries = 'Cycling Scenes' | 'Portraits' | 'Visual Edits';
@@ -29,7 +32,7 @@ export interface ProjectItem {
   title: string;
   subtitle: string;
   category: ProjectCategory;
-  year: string;
+  year?: string;
   role: string;
   summary: string;
   challenge: string;
@@ -37,6 +40,8 @@ export interface ProjectItem {
   outcome: string;
   tools: string[];
   visualMode: ProjectVisualMode;
+  repositoryUrl?: string;
+  screenshots?: { src: string; alt: string; label: string; objectPosition?: string }[];
   artworks?: { src: string; alt: string; label: string; objectPosition?: string }[];
   accentColor: string;
   interactiveDemo?: 'telemetry' | 'inventory';
@@ -75,9 +80,18 @@ export const ASSETS = {
   bwChestRig: '/assets/aistudio/Screenshot_20261212-075543_33bffbc0.png',
   bwHeadshot: '/assets/aistudio/0545034604_1eb9a394.jpg',
 
+  // Startup brand
+  arcIndustriesLogo: '/assets/branding/arc-industries-logo.svg',
+
   // Visual Edits & Poster Art (2)
   particleCyclist: '/assets/aistudio/file_0000000062188243a920acc6d5b52862_8996bc93.png',
   starTrailBike: '/assets/aistudio/file_0000000023a08246b2305dda9eb84320_3e13b1cf.png',
+
+  // Selected repository UI captures (example ride data)
+  arcBikeStudioOverview: '/assets/projects/arc-bike-studio-2.0-overview.png',
+  arcBikeStudioPowerZones: '/assets/projects/arc-bike-studio-2.0-power-zones.png',
+  arcBikeStudioAiOverview: '/assets/projects/arc-bike-studio-ai-overview.png',
+  arcBikeStudioAiPowerZones: '/assets/projects/arc-bike-studio-ai-power-zones.png',
 } as const;
 
 export const PROFILE = {
@@ -88,14 +102,14 @@ export const PROFILE = {
   location: 'Dubai, UAE',
   coordinates: '25.2048° N · 55.2708° E',
   roleLine: 'Creative Builder · Visual Designer · Cyclist',
-  heroHeadline: 'Creative builder, visual designer, and cyclist crafting kinetic digital work.',
+  heroHeadline: 'Creative builder, visual designer, and cyclist crafting useful digital tools.',
   heroLead:
-    'I am Rinshid Basheer in Dubai—building road-cycling software tools, visual edits, and responsive web interfaces from the ground up while sharing the process openly on Instagram.',
+    'I am Rinshid Basheer in Dubai—building cycling and focus tools, visual edits, and responsive web interfaces while sharing the process openly on Instagram.',
 };
 
 export const HERO_METRICS = [
   { value: '25.20° N', label: 'Based in Dubai, UAE' },
-  { value: '03', label: 'Core Portfolio Builds' },
+  { value: '08', label: 'Selected Portfolio Projects' },
   { value: '12', label: 'Scanned Visual Frames' },
   { value: '100%', label: 'Independent & Hands-On' },
 ];
@@ -181,21 +195,143 @@ export const DISCIPLINES: DisciplineItem[] = [
 
 export const PROJECTS: ProjectItem[] = [
   {
-    id: 'velopulse-telemetry',
+    id: 'arc-bike-studio-2',
     index: '01',
+    title: 'ARC Bike Studio 2.0',
+    subtitle: 'Cycling telemetry and ride analysis workspace',
+    category: 'Interactive Apps',
+    role: 'Cycling Analytics Product Build',
+    summary:
+      'A cycling telemetry workspace bringing route context, power and zone analysis, climbs, heatmaps, and ride comparisons into one interface. The project README also describes an AI coach and training-plan flow.',
+    challenge:
+      'Make route context and performance analysis readable together instead of scattering ride details across separate views.',
+    craft:
+      'The project README documents route and elevation views, power zones, climbs, heatmaps, comparisons, AI coaching and planning, plus a 3D bike and drivetrain viewer.',
+    outcome:
+      'A cycling analysis workspace shaped around moving from route context into performance detail. The included app captures show example ride data.',
+    tools: ['Ride Analysis', 'Route & Climb Views', 'Power Zones', 'AI Coaching'],
+    visualMode: 'screenshot-gallery',
+    screenshots: [
+      {
+        src: ASSETS.arcBikeStudioOverview,
+        alt: 'ARC Bike Studio 2.0 overview dashboard with example ride data',
+        label: 'Overview · example ride data',
+      },
+      {
+        src: ASSETS.arcBikeStudioPowerZones,
+        alt: 'ARC Bike Studio 2.0 power and energy zones view with example ride data',
+        label: 'Power & zones · example ride data',
+      },
+    ],
+    accentColor: '#B8F34A',
+  },
+  {
+    id: 'arc-bike-studio-ai',
+    index: '02',
+    title: 'ARC Bike Studio.AI',
+    subtitle: 'Ride analysis, coaching, and library views',
+    category: 'Interactive Apps',
+    role: 'Cycling Product Interface Build',
+    summary:
+      'A ride-analysis workspace spanning route and climb views, power zones, coaching and planning, ride-library comparison, and sharing. Some advanced features depend on optional server configuration.',
+    challenge:
+      'Give cyclists one visual flow from ride overview through analysis, coaching, and comparison.',
+    craft:
+      'The project README describes overview, route and climb analysis, power zones, coach and plan, library and compare, and a share studio.',
+    outcome:
+      'A separate ARC Bike Studio repository with its own visual system. The included static captures use example ride data.',
+    tools: ['Ride Overview', 'Power Zones', 'Coach & Plan', 'Library & Compare'],
+    visualMode: 'screenshot-gallery',
+    screenshots: [
+      {
+        src: ASSETS.arcBikeStudioAiOverview,
+        alt: 'ARC Bike Studio.AI overview dashboard with example ride data',
+        label: 'Static overview · example ride data',
+      },
+      {
+        src: ASSETS.arcBikeStudioAiPowerZones,
+        alt: 'ARC Bike Studio.AI power curve and zone distribution view',
+        label: 'Power & zones · example ride data',
+      },
+    ],
+    accentColor: '#F23636',
+  },
+  {
+    id: 'bike-fit-lab',
+    index: '03',
+    title: 'Bike-Fit Lab — Ride Analysis Tracker',
+    subtitle: 'Ride-file parsing, metrics, and analysis views',
+    category: 'Interactive Apps',
+    role: 'Ride Analysis Prototype',
+    summary:
+      'A custom cycling ride-analysis tracker. Its parser supports FIT, GPX, TCX, CSV, and JSON files, while the project includes power, climb, heatmap, and AI-coach views.',
+    challenge:
+      'Turn raw ride records into clear route, effort, and climbing information without presenting example metrics as a live ride.',
+    craft:
+      'The parser models timestamps, GPS coordinates, elevation, speed, power, heart rate, cadence, and temperature. Related views cover power analysis, climbs, heatmaps, and an AI coach.',
+    outcome:
+      'A code-backed ride-analysis prototype. No app screenshot was present in the reviewed repository files, so the portfolio preview is a labeled mockup.',
+    tools: ['FIT / GPX / TCX / CSV / JSON', 'Power Analysis', 'Climb Views', 'Ride Metrics'],
+    visualMode: 'telemetry-mockup',
+    accentColor: '#FF350D',
+  },
+  {
+    id: 'focus-flow',
+    index: '04',
+    title: 'FocusBeat — Focus & Task App',
+    subtitle: 'Phase 1 productivity concept with timed sessions',
+    category: 'Interactive Apps',
+    role: 'Product Concept & Interface',
+    summary:
+      'A Phase 1 productivity app organized around prioritized tasks and steps, focus and break timers, progress, and browser-generated audio loops.',
+    challenge:
+      'Keep the next task and the current focus or break session visible without silently marking a task complete when the timer ends.',
+    craft:
+      'The project README and source describe prioritized task flows, timed sessions, progress, settings, and browser-generated music loops.',
+    outcome:
+      'An early productivity prototype. The portfolio preview is a labeled UI mockup, not an app screenshot.',
+    tools: ['Task Prioritization', 'Focus / Break Timer', 'Progress', 'Browser Audio'],
+    visualMode: 'focus-flow-mockup',
+    repositoryUrl: 'https://github.com/rinshidbasheer117-cloud/focus-flow',
+    accentColor: '#A855F7',
+  },
+  {
+    id: 'cycleworks-operations',
+    index: '05',
+    title: 'CycleWorks — Bike Operations',
+    subtitle: 'Bicycle workflow and team commission tracking',
+    category: 'Interactive Apps',
+    role: 'Operations Interface Build',
+    summary:
+      'The active interface presents a bike-operations workspace moving bicycle records through service, inspection, listing, available, and sold, alongside commissions and sales history.',
+    challenge:
+      'Keep bike records, workflow status, team commission allocations, and sales history together in one operations view.',
+    craft:
+      'The current app route and inventory view show bicycle records progressing through the five lifecycle stages with related team and sales information.',
+    outcome:
+      'A stage-based operations interface. Its preview is a labeled mockup because the reviewed repository contains no app screenshot.',
+    tools: ['Bike Lifecycle', 'Inventory', 'Team Commissions', 'Sales History'],
+    visualMode: 'cycleworks-mockup',
+    repositoryUrl:
+      'https://github.com/rinshidbasheer117-cloud/remix-of-sales-attribution-dashboard',
+    accentColor: '#EA580C',
+  },
+  {
+    id: 'velopulse-telemetry',
+    index: '06',
     title: 'VeloPulse — Bike-Ride Telemetry App',
     subtitle: 'Interactive bicycle telemetry UI, particle motion & tactile controls',
     category: 'Interactive Apps',
     year: '2026',
     role: 'Product Concept, UI & Motion',
     summary:
-      'A road-cycling telemetry app—strictly bicycle-focused, never motorbike clichés—combining animated particle streams, realistic visual depth, and a responsive motion control button.',
+      'A road-cycling telemetry interface concept combining animated particle streams, tabular ride metrics, and responsive motion controls. The values in its preview are illustrative, not a live ride feed.',
     challenge:
-      'Conventional ride trackers crowd the screen with static gauges. The aim was to make speed, cadence, and wattage feel physical and kinetic while staying immediately legible in dark mode.',
+      'Make speed, cadence, and wattage feel kinetic while keeping each readout easy to scan in dark mode.',
     craft:
-      'Built a live HTML5 canvas ember-and-particle flow paired with tabular telemetry readouts (`km/h`, `rpm`, `watts`), spring-driven pause/sprint motion controls, and smooth compositor-only animation.',
+      'Built a canvas particle flow with tabular `km/h`, `rpm`, and watt readouts, plus spring-driven pause and sprint controls.',
     outcome:
-      'An interactive cycling telemetry prototype that translates real riding energy into a focused digital instrument.',
+      'An interactive cycling telemetry prototype; its metrics and card preview are clearly labeled as illustrative mockup data.',
     tools: ['React', 'TypeScript', 'HTML5 Canvas', 'Motion Springs', 'Tabular UI'],
     visualMode: 'telemetry-mockup',
     accentColor: '#FF350D',
@@ -203,20 +339,20 @@ export const PROJECTS: ProjectItem[] = [
   },
   {
     id: 'cycle-ledger',
-    index: '02',
+    index: '07',
     title: 'CycleLedger — Bike Listings Inventory System',
     subtitle: 'Chronological workflow & margin rules for curated bicycles',
     category: 'Interactive Apps',
     year: '2026',
     role: 'Data Modeling & Interface Design',
     summary:
-      'A structured bike-listings inventory table enforcing strict lifecycle sequencing: service date after purchase, inspection after service, and both completed before listing.',
+      'An inventory interface concept for pre-owned bicycles, with purchase, service, inspection, listing, available, and sold stages. Card values are illustrative mockup data.',
     challenge:
-      'Tracking pre-owned road bikes across purchase, workshop servicing, safety inspection, and final listing breaks down quickly without automated pricing and date validation.',
+      'Keep purchase, workshop servicing, safety inspection, and listing details in a clear sequence.',
     craft:
-      'Engineered clean status filtering (`service`, `inspection`, `listing`, `available`, `sold`), enforced refurbishment costs lower than purchase cost, set asking price automatically at 50% above procurement, and kept unsold sale fields cleanly empty.',
+      'The concept demonstrates status filtering, date sequencing, refurbishment-cost checks, and a configurable asking-price rule.',
     outcome:
-      'A reliable, transparent operational table built to support curated bike listings without spreadsheet errors.',
+      'A structured operational-table concept; the interactive preview is illustrative and does not represent live inventory.',
     tools: ['TypeScript', 'Workflow Validation', 'Tabular Data UI', 'Pricing Logic'],
     visualMode: 'inventory-mockup',
     accentColor: '#EA580C',
@@ -224,7 +360,7 @@ export const PROJECTS: ProjectItem[] = [
   },
   {
     id: 'visual-edits-poster-art',
-    index: '03',
+    index: '08',
     title: 'Visual Edits & Poster Art',
     subtitle: 'Particle-cloud cycling poster & nocturnal star-trail composite',
     category: 'Visual Edits',
@@ -233,11 +369,11 @@ export const PROJECTS: ProjectItem[] = [
     summary:
       'Two experimental visual art pieces blending cycling silhouettes with typographic poster structure, particle dispersion, and swirling nocturnal long-exposure light trails.',
     challenge:
-      'Pushing raw cycling photography beyond standard social filters into graphic poster pieces that carry atmosphere, motion, and clear visual hierarchy.',
+      'Push cycling photography beyond standard social filters into graphic poster pieces with atmosphere, motion, and clear visual hierarchy.',
     craft:
       'Created the monochrome point-cloud poster (`HUMAN x MACHINE x DISTANCE` stamped with Dubai coordinates `25.2048° N 55.2708° E` and ember accents) alongside an orbital blue-and-gold star-trail composite.',
     outcome:
-      'Two signature creative direction studies anchoring the visual tone across my portfolio and Instagram experiments.',
+      'Two signature creative direction studies anchoring the visual tone across the portfolio and Instagram experiments.',
     tools: ['Visual Compositing', 'Poster Typography', 'Color Grading', 'Art Direction'],
     visualMode: 'visual-art-diptych',
     artworks: [
@@ -426,7 +562,7 @@ export const FAQS: FaqItem[] = [
     id: 'faq-1',
     question: 'What kind of projects are you focused on right now?',
     answer:
-      'I am focused on bike-ride telemetry UI concepts, structured cycling inventory systems, experimental visual edits, and responsive dark-mode websites as I grow my independent practice.',
+      'I am focused on cycling ride-analysis tools, bike operations, a task-and-focus app concept, experimental visual edits, and responsive dark-mode interfaces.',
   },
   {
     id: 'faq-2',

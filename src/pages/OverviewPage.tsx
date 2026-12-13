@@ -175,6 +175,10 @@ export function OverviewPage({
             <div key={loopIdx} className="flex items-center gap-8 pr-8">
               <span>Bike-Ride Telemetry</span>
               <span className="text-[#FF350D]">·</span>
+              <span>Ride Analysis & Coaching</span>
+              <span className="text-[#FF350D]">·</span>
+              <span>Focus & Task Tools</span>
+              <span className="text-[#FF350D]">·</span>
               <span>Bike Listings Inventory</span>
               <span className="text-[#FF350D]">·</span>
               <span>Visual Edits & Poster Art</span>
@@ -377,7 +381,7 @@ export function OverviewPage({
               02. Selected Work
             </div>
             <h2 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-semibold tracking-tight leading-[1.08] text-[#F5F5F3]">
-              Three focused builds—live interfaces and visual art.
+              Eight selected projects—ride analysis, focus tools, and visual art.
             </h2>
           </div>
 
@@ -419,6 +423,16 @@ export function OverviewPage({
               whileHover={{ y: -4 }}
               transition={MOTION_SPRING.settle}
               onClick={() => onSelectProject(project)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  onSelectProject(project);
+                }
+              }}
+              role="button"
+              tabIndex={0}
+              aria-haspopup="dialog"
+              aria-label={`Open ${project.title} project details`}
               className="group relative snap-start shrink-0 w-[86vw] sm:w-[410px] lg:w-auto rounded-2xl overflow-hidden bg-[#171717] border border-white/[0.08] hover:border-white/20 transition-colors cursor-pointer flex flex-col"
             >
               {/* Floating color atmosphere inside each card */}
@@ -442,8 +456,12 @@ export function OverviewPage({
                     <span className="font-mono text-[#FF350D]">{project.index}</span>
                     <span aria-hidden="true">·</span>
                     <span>{project.category}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="font-mono tabular-nums">{project.year}</span>
+                    {project.year && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-mono tabular-nums">{project.year}</span>
+                      </>
+                    )}
                   </div>
                   <h3 className="font-display text-xl font-semibold tracking-tight text-[#F5F5F3] group-hover:text-white">
                     {project.title}
@@ -455,7 +473,13 @@ export function OverviewPage({
 
                 <div className="pt-4 border-t border-white/[0.08] flex items-center justify-between text-xs font-medium">
                   <span className="text-[#D5D5D0]">
-                    {project.interactiveDemo ? 'Launch Interactive Preview' : 'Inspect Artwork Study'}
+                    {project.interactiveDemo
+                      ? 'Launch Interactive Preview'
+                      : project.visualMode === 'screenshot-gallery'
+                      ? 'View App Screenshots'
+                      : project.visualMode === 'visual-art-diptych'
+                      ? 'Inspect Artwork Study'
+                      : 'Open Project Details'}
                   </span>
                   <ArrowUpRight className="w-4 h-4 text-[#FF350D] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </div>

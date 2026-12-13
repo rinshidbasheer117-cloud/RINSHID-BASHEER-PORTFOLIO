@@ -98,6 +98,40 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
         </div>
       </section>
 
+      {/* Planned Startup Direction */}
+      <ScrollReveal>
+        <section
+          aria-labelledby="arc-industries-heading"
+          className="pt-12 border-t border-white/[0.08]"
+        >
+          <div className="grid grid-cols-1 md:grid-cols-[220px_minmax(0,1fr)] items-center gap-6 sm:gap-8 bg-[#171717] border border-white/[0.08] rounded-2xl p-5 sm:p-8">
+            <figure className="w-full max-w-[180px] sm:max-w-[200px] mx-auto">
+              <img
+                src={ASSETS.arcIndustriesLogo}
+                alt="ARC INDUSTRIES logo"
+                loading="lazy"
+                className="block w-full h-auto"
+              />
+            </figure>
+            <div className="space-y-3">
+              <div className="text-xs font-medium text-[#FF350D]">
+                Startup plan · In planning
+              </div>
+              <h2
+                id="arc-industries-heading"
+                className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#F5F5F3]"
+              >
+                ARC INDUSTRIES
+              </h2>
+              <p className="text-sm sm:text-base text-[#A8A8A3] leading-relaxed max-w-2xl">
+                I’m planning ARC INDUSTRIES as my startup company; it is still in
+                the planning stage.
+              </p>
+            </div>
+          </div>
+        </section>
+      </ScrollReveal>
+
       {/* On the Road & Field Context Strip (Skyline Visor + B&W Chest Rig) */}
       <ScrollReveal>
       <section className="space-y-8 pt-12 border-t border-white/[0.08]">

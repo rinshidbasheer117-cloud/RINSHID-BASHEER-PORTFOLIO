@@ -17,16 +17,12 @@ const INQUIRY_TOPICS = [
   'Short-Form / Instagram',
 ] as const;
 
-interface SavedInquiry {
-  id: string;
+interface InquiryDraft {
   name: string;
   email: string;
   topic: string;
   message: string;
-  sentAt: string;
 }
-
-const STORAGE_KEY = 'rinshid_portfolio_inquiries_v1';
 
 export function ContactPage() {
   const [name, setName] = useState('');
@@ -34,7 +30,7 @@ export function ContactPage() {
   const [topic, setTopic] = useState<string>(INQUIRY_TOPICS[0]);
   const [message, setMessage] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [submitted, setSubmitted] = useState<SavedInquiry | null>(null);
+  const [submitted, setSubmitted] = useState<InquiryDraft | null>(null);
   const [copied, setCopied] = useState(false);
   const [dubaiTime, setDubaiTime] = useState('');
 
@@ -75,7 +71,7 @@ export function ContactPage() {
     const trimmedMessage = message.trim();
 
     if (!trimmedName || !trimmedEmail || !trimmedMessage) {
-      setError('Please complete your name, email, and project brief before sending.');
+      setError('Please complete your name, email, and project brief before preparing the email.');
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
@@ -84,26 +80,12 @@ export function ContactPage() {
     }
 
     setError(null);
-    const record: SavedInquiry = {
-      id: `inq-${Date.now()}`,
+    const record: InquiryDraft = {
       name: trimmedName,
       email: trimmedEmail,
       topic,
       message: trimmedMessage,
-      sentAt: new Date().toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-      }),
     };
-
-    try {
-      const existingRaw = localStorage.getItem(STORAGE_KEY);
-      const existing: SavedInquiry[] = existingRaw ? JSON.parse(existingRaw) : [];
-      localStorage.setItem(STORAGE_KEY, JSON.stringify([record, ...existing].slice(0, 10)));
-    } catch {
-      // Ignore storage quota errors in restricted environments
-    }
 
     setSubmitted(record);
     setName('');
@@ -125,7 +107,8 @@ export function ContactPage() {
             </MaskReveal>
             <p className="text-sm sm:text-base text-[#A8A8A3] leading-relaxed">
               Share what you are working on—whether it is a clean dark-mode site, a cycling
-              tool, or a visual experiment. I read every note directly.
+              tool, or a visual experiment. This form prepares an email draft; it does not
+              send your message to a server.
             </p>
           </div>
 
@@ -208,6 +191,8 @@ export function ContactPage() {
                 duration: MOTION_DURATION.lg,
                 ease: MOTION_EASE.expoOut,
               }}
+              role="status"
+              aria-live="polite"
               className="space-y-6 py-4"
             >
               <div className="w-12 h-12 rounded-xl bg-[#FF350D]/15 border border-[#FF350D]/30 flex items-center justify-center text-[#FF350D]">
@@ -215,12 +200,12 @@ export function ContactPage() {
               </div>
               <div className="space-y-2">
                 <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#F5F5F3]">
-                  Message recorded, {submitted.name}.
+                  Draft ready, {submitted.name}.
                 </h2>
                 <p className="text-sm text-[#A8A8A3] leading-relaxed max-w-lg">
                   Your brief for <span className="text-[#F5F5F3]">{submitted.topic}</span>{' '}
-                  has been saved locally. You can also launch your mail client directly to
-                  send it to {PROFILE.email}.
+                  has not been sent or stored here. Open your email app to review the draft
+                  and send it to {PROFILE.email}.
                 </p>
               </div>
 
@@ -228,7 +213,9 @@ export function ContactPage() {
                 <a
                   href={`mailto:${PROFILE.email}?subject=${encodeURIComponent(
                     `[${submitted.topic}] Inquiry from ${submitted.name}`
-                  )}&body=${encodeURIComponent(submitted.message)}`}
+                  )}&body=${encodeURIComponent(
+                    `Name: ${submitted.name}\nEmail: ${submitted.email}\n\n${submitted.message}`
+                  )}`}
                   className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#FF350D] hover:bg-[#E62E09] text-white text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
                 >
                   <span>Open in Email App</span>
@@ -246,10 +233,10 @@ export function ContactPage() {
           ) : (
             <form onSubmit={handleSubmit} noValidate className="space-y-6">
               <div className="space-y-2">
-                <label className="block text-xs font-medium text-[#A8A8A3]">
+                <label id="contact-project-focus-label" className="block text-xs font-medium text-[#A8A8A3]">
                   Project Focus
                 </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div role="group" aria-labelledby="contact-project-focus-label" className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {INQUIRY_TOPICS.map((item) => {
                     const active = topic === item;
                     return (
@@ -257,7 +244,8 @@ export function ContactPage() {
                         key={item}
                         type="button"
                         onClick={() => setTopic(item)}
-                        className={`px-4 py-3 rounded-xl text-left text-xs sm:text-sm font-medium border transition-colors ${
+                        aria-pressed={active}
+                        className={`flex min-h-11 items-center px-4 py-3 rounded-xl text-left text-xs sm:text-sm font-medium border transition-colors ${
                           active
                             ? 'bg-[#FF350D] border-[#FF350D] text-white'
                             : 'bg-[#121212] border-white/[0.08] text-[#B5B5B0] hover:border-white/20 hover:text-white'
@@ -337,14 +325,14 @@ export function ContactPage() {
 
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
                 <span className="text-xs text-[#8A8A85]">
-                  Direct response within 24–48 hours.
+                  This prepares an email draft; it will not send automatically.
                 </span>
                 <motion.button
                   type="submit"
                   whileTap={{ scale: 0.97 }}
                   className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-[#FF350D] hover:bg-[#E62E09] text-white text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
                 >
-                  <span>Send Inquiry</span>
+                  <span>Prepare Email</span>
                   <Send className="w-4 h-4" />
                 </motion.button>
               </div>

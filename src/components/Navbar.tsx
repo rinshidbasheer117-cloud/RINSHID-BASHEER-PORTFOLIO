@@ -81,6 +81,7 @@ export function Navbar({ activePage, onNavigate }: NavbarProps) {
                   key={item.id}
                   type="button"
                   onClick={() => handleLinkClick(item.id)}
+                  aria-current={isActive ? 'page' : undefined}
                   className={`relative py-1.5 transition-colors whitespace-nowrap shrink-0 ${
                     isActive ? 'text-[#F5F5F3]' : 'text-[#9A9A95] hover:text-[#F5F5F3]'
                   }`}
@@ -103,6 +104,7 @@ export function Navbar({ activePage, onNavigate }: NavbarProps) {
             <button
               type="button"
               onClick={() => handleLinkClick('contact')}
+              aria-current={activePage === 'contact' ? 'page' : undefined}
               className={`hidden sm:inline-flex items-center justify-center px-4 py-2 rounded-xl text-xs font-semibold tracking-wide transition-colors whitespace-nowrap shrink-0 ${
                 activePage === 'contact'
                   ? 'bg-[#F5F5F3] text-[#111111]'
@@ -167,6 +169,7 @@ export function Navbar({ activePage, onNavigate }: NavbarProps) {
                         },
                       }}
                       onClick={() => handleLinkClick(item.id)}
+                      aria-current={isActive ? 'page' : undefined}
                       className="flex items-center justify-between py-5 text-left"
                     >
                       <span

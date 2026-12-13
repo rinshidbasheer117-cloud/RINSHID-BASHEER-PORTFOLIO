@@ -12,6 +12,7 @@ import {
   MOTION_EASE,
 } from './lib/motionTokens';
 import { Navbar } from './components/Navbar';
+import { LoadingScreen } from './components/LoadingScreen';
 import { Footer } from './components/Footer';
 import { ProjectModal } from './components/ProjectModal';
 import { OverviewPage } from './pages/OverviewPage';
@@ -60,6 +61,16 @@ function PortfolioShell() {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [transitionKey, setTransitionKey] = useState(0);
   const prefersReduced = useReducedMotion();
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    if (prefersReduced) {
+      setIsLoading(false);
+      return;
+    }
+    const timeout = window.setTimeout(() => setIsLoading(false), 850);
+    return () => window.clearTimeout(timeout);
+  }, [prefersReduced]);
 
   const navigate = useCallback((nextPage: PageId) => {
     setActivePage((prevPage) => {
@@ -92,7 +103,13 @@ function PortfolioShell() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#111111] text-[#F5F5F3] flex flex-col">
+    <div aria-busy={isLoading} className="min-h-screen bg-[#111111] text-[#F5F5F3] flex flex-col">
+      <AnimatePresence>
+        {isLoading && (
+          <LoadingScreen key="portfolio-loader" reducedMotion={Boolean(prefersReduced)} />
+        )}
+      </AnimatePresence>
+
       {/* Directional handoff signal wipe strictly during page transitions (non-blocking) */}
       <AnimatePresence>
         {!prefersReduced && transitionKey > 0 && (
