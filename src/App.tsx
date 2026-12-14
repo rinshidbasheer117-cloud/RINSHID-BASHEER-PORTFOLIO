@@ -5,6 +5,7 @@ import {
   motion,
   MotionConfig,
 } from 'motion/react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 import type { PageId, ProjectItem } from './data/portfolio';
 import {
   getNavigationDirection,
@@ -244,6 +245,7 @@ export default function App() {
           systemReducedMotion={systemReducedMotion}
           onMotionPreferenceChange={setMotionPreference}
         />
+        <SpeedInsights />
       </MotionConfig>
     </MotionPreferenceProvider>
   );
