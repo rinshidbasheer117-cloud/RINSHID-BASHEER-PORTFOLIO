@@ -23,7 +23,11 @@ import {
 import { ResilientImage } from '../components/ResilientImage';
 import { ProjectCardVisual } from '../components/ProjectCardVisual';
 import {
+  InteractiveCard,
+  MagneticAction,
   MaskReveal,
+  ParallaxMedia,
+  RollingText,
   ScrollReveal,
   usePortfolioReducedMotion,
 } from '../components/MotionPrimitives';
@@ -195,39 +199,45 @@ export function OverviewPage({
             </div>
 
             <div className="pt-10 flex flex-wrap items-center gap-4">
-              <motion.button
-                type="button"
-                whileTap={{ scale: 0.97 }}
-                onClick={() => onNavigate('work')}
-                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-[#FF350D] hover:bg-[#E62E09] text-accent-foreground text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
-              >
-                <span>Explore Selected Work</span>
-                <ArrowRight className="w-4 h-4" />
-              </motion.button>
+              <MagneticAction strength={6}>
+                <motion.button
+                  type="button"
+                  whileTap={reducedMotion ? undefined : { scale: 0.97 }}
+                  onClick={() => onNavigate('work')}
+                  className="group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-[#FF350D] hover:bg-[#E62E09] text-accent-foreground text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
+                >
+                  <RollingText text="Explore Selected Work" />
+                  <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+                </motion.button>
+              </MagneticAction>
 
-              <motion.button
-                type="button"
-                whileTap={{ scale: 0.97 }}
-                onClick={() => onNavigate('visuals')}
-                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-[#F5F5F3] text-sm font-medium transition-colors whitespace-nowrap shrink-0"
-              >
-                <span>Visual Archive (12)</span>
-                <ArrowUpRight className="w-4 h-4 text-[#9A9A95]" />
-              </motion.button>
+              <MagneticAction strength={5}>
+                <motion.button
+                  type="button"
+                  whileTap={reducedMotion ? undefined : { scale: 0.97 }}
+                  onClick={() => onNavigate('visuals')}
+                  className="group inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-[#F5F5F3] text-sm font-medium transition-colors whitespace-nowrap shrink-0"
+                >
+                  <RollingText text="Visual Archive (12)" />
+                  <ArrowUpRight className="w-4 h-4 text-[#9A9A95] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </motion.button>
+              </MagneticAction>
             </div>
           </div>
 
-          {/* Right Matched-Height Visual Anchor (Cycling Studio Portrait) */}
+          {/* Right Matched-Height Visual Anchor (Cycling Studio Portrait with Parallax) */}
           <div className="lg:col-span-5 relative min-w-0 w-full aspect-[4/5] rounded-2xl overflow-hidden bg-[#171717] border border-white/[0.08] sm:min-h-[480px] lg:aspect-auto lg:min-h-0 [@media(orientation:landscape)_and_(max-height:500px)]:min-h-0 [@media(orientation:landscape)_and_(max-height:500px)]:max-h-[65dvh] [@media(orientation:landscape)_and_(max-height:500px)]:max-w-[52dvh] [@media(orientation:landscape)_and_(max-height:500px)]:mx-auto">
-            <ResilientImage
-              src={ASSETS.studioBikeHero}
-              alt="Rinshid Basheer seated on carbon road bike under diagonal studio light"
-              objectPosition="center 24%"
-              loading="eager"
-              width={1632}
-              height={2048}
-              className="absolute inset-0 h-full w-full object-cover [@media(orientation:landscape)_and_(max-height:500px)]:object-contain"
-            />
+            <ParallaxMedia range={18} className="absolute inset-0 w-full h-full">
+              <ResilientImage
+                src={ASSETS.studioBikeHero}
+                alt="Rinshid Basheer seated on carbon road bike under diagonal studio light"
+                objectPosition="center 24%"
+                loading="eager"
+                width={1632}
+                height={2048}
+                className="h-full w-full object-cover [@media(orientation:landscape)_and_(max-height:500px)]:object-contain"
+              />
+            </ParallaxMedia>
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent pointer-events-none" />
             <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between gap-4">
               <div>
@@ -241,9 +251,9 @@ export function OverviewPage({
               <button
                 type="button"
                 onClick={() => onNavigate('about')}
-                className="text-xs font-medium text-[#F5F5F3] hover:text-[#FF350D] transition-colors underline underline-offset-4 whitespace-nowrap shrink-0"
+                className="group text-xs font-medium text-[#F5F5F3] hover:text-[#FF350D] transition-colors underline underline-offset-4 whitespace-nowrap shrink-0"
               >
-                About Me
+                <RollingText text="About Me" />
               </button>
             </div>
           </div>
@@ -251,10 +261,14 @@ export function OverviewPage({
 
         {/* Full-Width 4-Column Metric Strip Below Split */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
-          {HERO_METRICS.map((item) => (
-            <div
+          {HERO_METRICS.map((item, idx) => (
+            <InteractiveCard
               key={item.label}
-              className="bg-[#171717] border border-white/[0.08] rounded-xl px-5 py-5 sm:px-6 sm:py-6 flex flex-col justify-between"
+              delay={idx * MOTION_STAGGER.tight}
+              tiltMax={4}
+              lift={-4}
+              spotlightColor="rgba(255, 53, 13, 0.14)"
+              className="bg-[#171717] border border-white/[0.08] hover:border-white/20 rounded-xl px-5 py-5 sm:px-6 sm:py-6 flex flex-col justify-between transition-colors"
             >
               <div className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#F5F5F3] tabular-nums">
                 {item.value}
@@ -262,7 +276,7 @@ export function OverviewPage({
               <div className="text-xs sm:text-sm text-[#9A9A95] mt-1.5">
                 {item.label}
               </div>
-            </div>
+            </InteractiveCard>
           ))}
         </div>
       </section>
@@ -361,11 +375,19 @@ export function OverviewPage({
                   }}
                   className={`relative text-left px-5 py-4 sm:px-6 sm:py-5 transition-colors border-r border-b lg:border-b-0 last:border-r-0 border-white/[0.07] ${
                     isSelected
-                      ? 'bg-[#1E1E1E] text-[#F5F5F3]'
+                      ? 'text-[#F5F5F3]'
                       : 'text-[#8F8F8A] hover:text-[#D5D5D0] hover:bg-white/[0.02]'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2">
+                  {isSelected && (
+                    <motion.span
+                      layoutId={reducedMotion ? undefined : 'discipline-tab-bg'}
+                      transition={MOTION_SPRING.tactile}
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-[#1E1E1E]"
+                    />
+                  )}
+                  <div className="relative z-10 flex items-center justify-between gap-2">
                     <span className="font-mono text-xs text-[#FF350D]">
                       {item.index}
                     </span>
@@ -373,12 +395,12 @@ export function OverviewPage({
                       {item.focusStat}
                     </span>
                   </div>
-                  <div className="font-display text-sm sm:text-base font-semibold mt-1.5 truncate">
+                  <div className="relative z-10 font-display text-sm sm:text-base font-semibold mt-1.5 truncate">
                     {item.shortLabel}
                   </div>
 
                   {isSelected && (
-                    <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-white/10 overflow-hidden">
+                    <div className="absolute bottom-0 left-0 right-0 z-10 h-[2px] bg-white/10 overflow-hidden">
                       <motion.div
                         key={`progress-${activeTab}-${autoplayEnabled}`}
                         initial={reducedMotion ? false : { scaleX: 0 }}
@@ -537,11 +559,14 @@ export function OverviewPage({
           ref={trackRef}
           className="flex lg:grid lg:grid-cols-3 gap-5 overflow-x-auto lg:overflow-visible no-scrollbar snap-x snap-mandatory pb-2 lg:pb-0 -mx-4 px-4 sm:mx-0 sm:px-0"
         >
-          {PROJECTS.map((project) => (
-            <motion.article
+          {PROJECTS.map((project, idx) => (
+            <InteractiveCard
               key={project.id}
-              whileHover={{ y: -4 }}
-              transition={MOTION_SPRING.settle}
+              as="article"
+              delay={Math.min(idx * MOTION_STAGGER.tight, 0.24)}
+              tiltMax={3.2}
+              lift={-6}
+              spotlightColor={`${project.accentColor}26`}
               onClick={() => onSelectProject(project)}
               onKeyDown={(event) => {
                 if (event.key === 'Enter' || event.key === ' ') {
@@ -551,9 +576,9 @@ export function OverviewPage({
               }}
               role="button"
               tabIndex={0}
-              aria-haspopup="dialog"
-              aria-label={`Open ${project.title} project details`}
-              className="group relative snap-start shrink-0 w-[86vw] sm:w-[410px] lg:w-auto rounded-2xl overflow-hidden bg-[#171717] border border-white/[0.08] hover:border-white/20 transition-colors cursor-pointer flex flex-col"
+              ariaHasPopup="dialog"
+              ariaLabel={`Open ${project.title} project details`}
+              className="group snap-start shrink-0 w-[86vw] sm:w-[410px] lg:w-auto rounded-2xl overflow-hidden bg-[#171717] border border-white/[0.08] hover:border-white/25 transition-colors cursor-pointer flex flex-col"
             >
               {/* Floating color atmosphere inside each card */}
               <div
@@ -592,19 +617,22 @@ export function OverviewPage({
                 </div>
 
                 <div className="pt-4 border-t border-white/[0.08] flex items-center justify-between text-xs font-medium">
-                  <span className="text-[#D5D5D0]">
-                    {project.interactiveDemo
-                      ? 'Launch Interactive Preview'
-                      : project.visualMode === 'screenshot-gallery'
-                      ? 'View App Screenshots'
-                      : project.visualMode === 'visual-art-diptych'
-                      ? 'Inspect Artwork Study'
-                      : 'Open Project Details'}
-                  </span>
-                  <ArrowUpRight className="w-4 h-4 text-[#FF350D] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  <RollingText
+                    className="text-[#D5D5D0]"
+                    text={
+                      project.interactiveDemo
+                        ? 'Launch Interactive Preview'
+                        : project.visualMode === 'screenshot-gallery'
+                        ? 'View App Screenshots'
+                        : project.visualMode === 'visual-art-diptych'
+                        ? 'Inspect Artwork Study'
+                        : 'Open Project Details'
+                    }
+                  />
+                  <ArrowUpRight className="w-4 h-4 text-[#FF350D] transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" />
                 </div>
               </div>
-            </motion.article>
+            </InteractiveCard>
           ))}
         </div>
       </section>
@@ -616,12 +644,14 @@ export function OverviewPage({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           <div className="lg:col-span-5 space-y-6">
             <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-[#171717] border border-white/[0.08]">
-              <ResilientImage
-                src={ASSETS.goldRimPortrait}
-                alt="Monochrome portrait of Rinshid Basheer with golden rim light"
-                objectPosition="center 18%"
-                className="w-full h-full object-cover"
-              />
+              <ParallaxMedia range={16} className="w-full h-full">
+                <ResilientImage
+                  src={ASSETS.goldRimPortrait}
+                  alt="Monochrome portrait of Rinshid Basheer with golden rim light"
+                  objectPosition="center 18%"
+                  className="w-full h-full object-cover"
+                />
+              </ParallaxMedia>
               <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none" />
               <div className="absolute bottom-5 left-5 right-5 space-y-1">
                 <div className="text-xs text-[#D5D5D0] font-mono">
@@ -723,12 +753,14 @@ export function OverviewPage({
       <ScrollReveal>
       <section className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-[#171717] min-h-[340px] sm:min-h-[380px] flex items-end">
-          <ResilientImage
-            src={ASSETS.desertMistWalk}
-            alt="Rinshid walking road bicycle along fog-covered cycling track in the UAE"
-            objectPosition="center 32%"
-            className="absolute inset-0 w-full h-full object-cover"
-          />
+          <ParallaxMedia range={22} className="absolute inset-0 w-full h-full">
+            <ResilientImage
+              src={ASSETS.desertMistWalk}
+              alt="Rinshid walking road bicycle along fog-covered cycling track in the UAE"
+              objectPosition="center 32%"
+              className="w-full h-full object-cover"
+            />
+          </ParallaxMedia>
           <div className="absolute inset-0 bg-gradient-to-r from-[#0C0C0C]/92 via-[#0C0C0C]/70 to-[#0C0C0C]/35" />
 
           <div className="relative z-10 p-6 sm:p-12 lg:p-14 max-w-2xl space-y-5">
@@ -743,23 +775,25 @@ export function OverviewPage({
               visual direction study.
             </p>
             <div className="pt-2 flex flex-wrap items-center gap-4">
-              <motion.button
-                type="button"
-                whileTap={{ scale: 0.97 }}
-                onClick={() => onNavigate('contact')}
-                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-[#FF350D] hover:bg-[#E62E09] text-accent-foreground text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
-              >
-                <span>Start a Conversation</span>
-                <ArrowRight className="w-4 h-4" />
-              </motion.button>
+              <MagneticAction strength={6}>
+                <motion.button
+                  type="button"
+                  whileTap={reducedMotion ? undefined : { scale: 0.97 }}
+                  onClick={() => onNavigate('contact')}
+                  className="group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-[#FF350D] hover:bg-[#E62E09] text-accent-foreground text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
+                >
+                  <RollingText text="Start a Conversation" />
+                  <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+                </motion.button>
+              </MagneticAction>
               <a
                 href={PROFILE.instagramUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-white/90 hover:text-[#FF350D] transition-colors"
+                className="group inline-flex items-center gap-1.5 text-sm font-medium text-white/90 hover:text-[#FF350D] transition-colors"
               >
-                <span>Follow {PROFILE.handle}</span>
-                <ArrowUpRight className="w-4 h-4" />
+                <RollingText text={`Follow ${PROFILE.handle}`} />
+                <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>
             </div>
           </div>

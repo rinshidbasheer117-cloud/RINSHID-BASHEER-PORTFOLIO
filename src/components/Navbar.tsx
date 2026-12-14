@@ -2,7 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { Accessibility, Menu, Moon, Sun, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { PROFILE, type PageId } from '../data/portfolio';
-import { usePortfolioReducedMotion } from './MotionPrimitives';
+import {
+  MagneticAction,
+  RollingText,
+  usePortfolioReducedMotion,
+} from './MotionPrimitives';
 import {
   MOTION_DURATION,
   MOTION_EASE,
@@ -221,11 +225,11 @@ export function Navbar({
                   type="button"
                   onClick={() => handleLinkClick(item.id)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`relative inline-flex min-h-11 items-center py-1.5 transition-colors whitespace-nowrap shrink-0 ${
+                  className={`group relative inline-flex min-h-11 items-center py-1.5 transition-colors whitespace-nowrap shrink-0 ${
                     isActive ? 'text-primary' : 'text-muted hover:text-primary'
                   }`}
                 >
-                  {item.label}
+                  <RollingText text={item.label} />
                   {isActive && (
                     <motion.span
                       layoutId={reducedMotion ? undefined : 'nav-active-underline'}
@@ -279,18 +283,20 @@ export function Navbar({
               </AnimatePresence>
             </div>
 
-            <button
-              type="button"
-              onClick={() => handleLinkClick('contact')}
-              aria-current={activePage === 'contact' ? 'page' : undefined}
-              className={`hidden sm:inline-flex min-h-11 items-center justify-center px-4 py-2 rounded-xl text-xs font-semibold tracking-wide transition-colors whitespace-nowrap shrink-0 ${
-                activePage === 'contact'
-                  ? 'bg-inverse text-inverse-foreground'
-                  : 'bg-accent text-accent-foreground hover:bg-accent-hover'
-              }`}
-            >
-              Get in Touch
-            </button>
+            <MagneticAction strength={5} className="hidden sm:inline-block">
+              <button
+                type="button"
+                onClick={() => handleLinkClick('contact')}
+                aria-current={activePage === 'contact' ? 'page' : undefined}
+                className={`group inline-flex min-h-11 items-center justify-center px-4 py-2 rounded-xl text-xs font-semibold tracking-wide transition-colors whitespace-nowrap shrink-0 ${
+                  activePage === 'contact'
+                    ? 'bg-inverse text-inverse-foreground'
+                    : 'bg-accent text-accent-foreground hover:bg-accent-hover'
+                }`}
+              >
+                <RollingText text="Get in Touch" />
+              </button>
+            </MagneticAction>
 
             <button
               type="button"

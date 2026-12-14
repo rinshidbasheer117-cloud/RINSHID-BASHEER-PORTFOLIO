@@ -3,10 +3,17 @@ import { ArrowUpRight, Check, Copy, Send } from 'lucide-react';
 import { motion } from 'motion/react';
 import { ASSETS, PROFILE } from '../data/portfolio';
 import { ResilientImage } from '../components/ResilientImage';
-import { MaskReveal, usePortfolioReducedMotion } from '../components/MotionPrimitives';
+import {
+  InteractiveCard,
+  MagneticAction,
+  MaskReveal,
+  RollingText,
+  usePortfolioReducedMotion,
+} from '../components/MotionPrimitives';
 import {
   MOTION_DURATION,
   MOTION_EASE,
+  MOTION_SPRING,
   MOTION_STAGGER,
 } from '../lib/motionTokens';
 
@@ -125,7 +132,12 @@ export function ContactPage() {
             </p>
           </div>
 
-          <div className="bg-surface border border-line rounded-2xl overflow-hidden">
+          <InteractiveCard
+            tiltMax={2.5}
+            lift={-3}
+            spotlightColor="rgba(255, 53, 13, 0.13)"
+            className="bg-surface border border-line hover:border-line-strong rounded-2xl overflow-hidden transition-colors"
+          >
             <div className="flex items-center gap-4 p-5 border-b border-line">
               <div className="w-16 h-16 rounded-xl overflow-hidden bg-inset shrink-0">
                 <ResilientImage
@@ -191,11 +203,16 @@ export function ContactPage() {
                 <ArrowUpRight className="w-4 h-4 text-subtle" />
               </a>
             </div>
-          </div>
+          </InteractiveCard>
         </div>
 
         {/* Right Column: Interactive Inquiry Form */}
-        <div className="lg:col-span-7 bg-surface border border-line rounded-2xl p-6 sm:p-10">
+        <InteractiveCard
+          tiltMax={1.2}
+          lift={0}
+          spotlightColor="rgba(255, 53, 13, 0.09)"
+          className="lg:col-span-7 bg-surface border border-line rounded-2xl p-6 sm:p-10"
+        >
           {submitted ? (
             <motion.div
               initial={reducedMotion ? false : { opacity: 0, y: 14 }}
@@ -258,13 +275,21 @@ export function ContactPage() {
                         type="button"
                         onClick={() => setTopic(item)}
                         aria-pressed={active}
-                        className={`flex min-h-11 items-center px-4 py-3 rounded-xl text-left text-xs sm:text-sm font-medium border transition-colors ${
+                        className={`relative flex min-h-11 items-center px-4 py-3 rounded-xl text-left text-xs sm:text-sm font-medium border transition-colors overflow-hidden ${
                           active
-                            ? 'bg-accent border-accent text-accent-foreground'
+                            ? 'border-accent text-accent-foreground'
                             : 'bg-surface border-line text-muted hover:border-line-strong hover:text-primary'
                         }`}
                       >
-                        {item}
+                        {active && (
+                          <motion.span
+                            layoutId={reducedMotion ? undefined : 'contact-topic-bg'}
+                            transition={MOTION_SPRING.tactile}
+                            aria-hidden="true"
+                            className="absolute inset-0 bg-accent"
+                          />
+                        )}
+                        <span className="relative z-10">{item}</span>
                       </button>
                     );
                   })}
@@ -361,18 +386,20 @@ export function ContactPage() {
                 <span className="text-xs text-subtle">
                   This prepares an email draft; it will not send automatically.
                 </span>
-                <motion.button
-                  type="submit"
-                  whileTap={reducedMotion ? undefined : { scale: 0.97 }}
-                  className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-accent hover:bg-accent-hover text-accent-foreground text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
-                >
-                  <span>Prepare Email</span>
-                  <Send className="w-4 h-4" />
-                </motion.button>
+                <MagneticAction strength={6}>
+                  <motion.button
+                    type="submit"
+                    whileTap={reducedMotion ? undefined : { scale: 0.97 }}
+                    className="group inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-accent hover:bg-accent-hover text-accent-foreground text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
+                  >
+                    <RollingText text="Prepare Email" />
+                    <Send className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </motion.button>
+                </MagneticAction>
               </div>
             </form>
           )}
-        </div>
+        </InteractiveCard>
       </div>
     </div>
   );

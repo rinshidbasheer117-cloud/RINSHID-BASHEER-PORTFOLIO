@@ -20,7 +20,10 @@ import { WorkPage } from './pages/WorkPage';
 import { VisualsPage } from './pages/VisualsPage';
 import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
-import { MotionPreferenceProvider } from './components/MotionPrimitives';
+import {
+  MotionPreferenceProvider,
+  ScrollProgressRail,
+} from './components/MotionPrimitives';
 
 type Theme = 'dark' | 'light';
 type MotionPreference = 'system' | 'reduce';
@@ -140,6 +143,8 @@ function PortfolioShell({
             <LoadingScreen key="portfolio-loader" reducedMotion={reducedMotion} />
           )}
         </AnimatePresence>
+
+        <ScrollProgressRail />
 
         {/* Directional signal handoff: a short accent wipe marks page continuity. */}
         <AnimatePresence>

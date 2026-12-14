@@ -8,12 +8,12 @@ import {
 } from '../data/portfolio';
 import { ResilientImage } from '../components/ResilientImage';
 import { LightboxModal } from '../components/LightboxModal';
-import { MaskReveal, usePortfolioReducedMotion } from '../components/MotionPrimitives';
 import {
-  MOTION_DURATION,
-  MOTION_EASE,
-  MOTION_STAGGER,
-} from '../lib/motionTokens';
+  InteractiveCard,
+  MaskReveal,
+  usePortfolioReducedMotion,
+} from '../components/MotionPrimitives';
+import { MOTION_SPRING, MOTION_STAGGER } from '../lib/motionTokens';
 
 type SeriesFilter = 'All' | GallerySeries;
 
@@ -48,7 +48,7 @@ export function VisualsPage() {
 
   return (
     <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-36 pb-20 sm:pb-28 space-y-12">
-      {/* Editorial Header */}
+      {/* Editorial Header + Sliding Series Filter */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-8 border-b border-line">
         <div className="space-y-4 max-w-2xl">
           <div className="text-xs font-medium text-accent">
@@ -82,19 +82,29 @@ export function VisualsPage() {
                   setLightboxIdx(null);
                 }}
                 aria-pressed={active}
-                className={`inline-flex min-h-11 items-center justify-center px-3.5 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                className={`relative inline-flex min-h-11 items-center justify-center px-3.5 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                   active
-                    ? 'bg-accent text-accent-foreground font-semibold'
+                    ? 'text-accent-foreground font-semibold'
                     : 'text-subtle hover:text-primary'
                 }`}
               >
-                {tab.label}{' '}
-                <span
-                  className={`font-mono ml-1 tabular-nums ${
-                    active ? 'text-accent-foreground/80' : 'text-subtle'
-                  }`}
-                >
-                  {tab.count}
+                {active && (
+                  <motion.span
+                    layoutId={reducedMotion ? undefined : 'visuals-filter-pill'}
+                    transition={MOTION_SPRING.tactile}
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-lg bg-accent"
+                  />
+                )}
+                <span className="relative z-10 inline-flex items-center">
+                  {tab.label}
+                  <span
+                    className={`font-mono ml-1.5 tabular-nums ${
+                      active ? 'text-accent-foreground/80' : 'text-subtle'
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
                 </span>
               </button>
             );
@@ -102,20 +112,16 @@ export function VisualsPage() {
         </div>
       </div>
 
-      {/* Media-First Responsive Masonry Grid */}
+      {/* Media-First Responsive Masonry Grid with Interactive Tilt + Spotlight */}
       <div className="columns-1 sm:columns-2 lg:columns-3 gap-5 space-y-5">
         {visibleItems.map((item, idx) => (
-          <motion.figure
+          <InteractiveCard
             key={item.id}
-            initial={reducedMotion ? false : { opacity: 0, y: 22, scale: 0.985 }}
-            whileInView={reducedMotion ? undefined : { opacity: 1, y: 0, scale: 1 }}
-            whileHover={reducedMotion ? undefined : { y: -4 }}
-            viewport={{ once: true, amount: 0.12 }}
-            transition={{
-              duration: MOTION_DURATION.xl,
-              delay: Math.min(idx * MOTION_STAGGER.tight, 0.27),
-              ease: MOTION_EASE.expoOut,
-            }}
+            as="figure"
+            delay={Math.min(idx * MOTION_STAGGER.tight, 0.25)}
+            tiltMax={3.4}
+            lift={-5}
+            spotlightColor="rgba(255, 255, 255, 0.14)"
             onClick={(event) => {
               event.currentTarget.focus();
               setLightboxIdx(idx);
@@ -128,9 +134,9 @@ export function VisualsPage() {
             }}
             role="button"
             tabIndex={0}
-            aria-haspopup="dialog"
-            aria-label={`Open ${item.title} in fullscreen`}
-            className="break-inside-avoid group relative rounded-2xl overflow-hidden bg-surface border border-line hover:border-line-strong transition-colors cursor-pointer"
+            ariaHasPopup="dialog"
+            ariaLabel={`Open ${item.title} in fullscreen`}
+            className="break-inside-avoid group rounded-2xl overflow-hidden bg-surface border border-line hover:border-line-strong transition-colors cursor-pointer"
           >
             <div
               className={`relative overflow-hidden bg-inset ${
@@ -145,17 +151,17 @@ export function VisualsPage() {
                 src={item.image}
                 alt={item.title}
                 objectPosition={item.objectPosition}
-                className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent opacity-80 sm:opacity-65 group-hover:opacity-95 transition-opacity duration-300" />
 
-              <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+              <div className="absolute top-4 right-4 opacity-0 -translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]">
                 <span className="liquid-glass-nav inline-flex items-center justify-center w-9 h-9 rounded-full text-white">
                   <Maximize2 className="w-4 h-4" />
                 </span>
               </div>
 
-              <figcaption className="absolute bottom-0 inset-x-0 p-5 space-y-1">
+              <figcaption className="absolute bottom-0 inset-x-0 p-5 space-y-1 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-0.5">
                 <div className="flex items-center gap-2 text-[11px] text-secondary">
                   <span className="text-accent font-medium">{item.series}</span>
                   <span aria-hidden="true">·</span>
@@ -169,7 +175,7 @@ export function VisualsPage() {
                 </p>
               </figcaption>
             </div>
-          </motion.figure>
+          </InteractiveCard>
         ))}
       </div>
 

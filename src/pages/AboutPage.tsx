@@ -8,7 +8,15 @@ import {
   type PageId,
 } from '../data/portfolio';
 import { ResilientImage } from '../components/ResilientImage';
-import { MaskReveal, ScrollReveal } from '../components/MotionPrimitives';
+import {
+  InteractiveCard,
+  MagneticAction,
+  MaskReveal,
+  ParallaxMedia,
+  RollingText,
+  ScrollReveal,
+  usePortfolioReducedMotion,
+} from '../components/MotionPrimitives';
 import { MOTION_STAGGER } from '../lib/motionTokens';
 
 interface AboutPageProps {
@@ -16,6 +24,8 @@ interface AboutPageProps {
 }
 
 export function AboutPage({ onNavigate }: AboutPageProps) {
+  const reducedMotion = usePortfolioReducedMotion();
+
   return (
     <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-36 pb-20 sm:pb-28 space-y-24">
       {/* Intro Split + Editorial Studio & Elevator Portraits */}
@@ -54,46 +64,52 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
           </div>
 
           <div className="pt-4 flex flex-wrap items-center gap-4">
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.97 }}
-              onClick={() => onNavigate('contact')}
-              className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-accent hover:bg-accent-hover text-accent-foreground text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
-            >
-              <span>Work With Me</span>
-              <ArrowRight className="w-4 h-4" />
-            </motion.button>
+            <MagneticAction strength={6}>
+              <motion.button
+                type="button"
+                whileTap={reducedMotion ? undefined : { scale: 0.97 }}
+                onClick={() => onNavigate('contact')}
+                className="group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-accent hover:bg-accent-hover text-accent-foreground text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
+              >
+                <RollingText text="Work With Me" />
+                <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+              </motion.button>
+            </MagneticAction>
             <a
               href={PROFILE.instagramUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-secondary hover:text-accent transition-colors"
+              className="group inline-flex items-center gap-1.5 text-sm font-medium text-secondary hover:text-accent transition-colors"
             >
-              <span>Instagram {PROFILE.handle}</span>
-              <ArrowUpRight className="w-4 h-4" />
+              <RollingText text={`Instagram ${PROFILE.handle}`} />
+              <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </a>
           </div>
         </div>
 
-        {/* Paired Formal & Lifestyle Portraits (Noir Suit + Warm Bronze Elevator) */}
+        {/* Paired Formal & Lifestyle Portraits (Noir Suit + Warm Bronze Elevator with Parallax) */}
         <div className="lg:col-span-5 grid grid-cols-2 gap-4">
           <figure className="aspect-[3/4] rounded-2xl overflow-hidden bg-surface border border-line relative">
-            <ResilientImage
-              src={ASSETS.noirShadesSuit}
-              alt="Noir monochrome portrait of Rinshid Basheer in dark suit and shield sunglasses"
-              objectPosition="center 18%"
-              loading="eager"
-              className="w-full h-full object-cover"
-            />
+            <ParallaxMedia range={16} className="w-full h-full">
+              <ResilientImage
+                src={ASSETS.noirShadesSuit}
+                alt="Noir monochrome portrait of Rinshid Basheer in dark suit and shield sunglasses"
+                objectPosition="center 18%"
+                loading="eager"
+                className="w-full h-full object-cover"
+              />
+            </ParallaxMedia>
           </figure>
           <figure className="aspect-[3/4] rounded-2xl overflow-hidden bg-surface border border-line mt-8 relative">
-            <ResilientImage
-              src={ASSETS.bronzeElevator}
-              alt="Rinshid Basheer standing in a warm bronze elevator wearing a navy blazer"
-              objectPosition="center 20%"
-              loading="eager"
-              className="w-full h-full object-cover"
-            />
+            <ParallaxMedia range={20} className="w-full h-full">
+              <ResilientImage
+                src={ASSETS.bronzeElevator}
+                alt="Rinshid Basheer standing in a warm bronze elevator wearing a navy blazer"
+                objectPosition="center 20%"
+                loading="eager"
+                className="w-full h-full object-cover"
+              />
+            </ParallaxMedia>
           </figure>
         </div>
       </section>
@@ -104,7 +120,12 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
           aria-labelledby="arc-industries-heading"
           className="pt-12 border-t border-line"
         >
-          <div className="grid grid-cols-1 md:grid-cols-[220px_minmax(0,1fr)] items-center gap-6 sm:gap-8 bg-surface border border-line rounded-2xl p-5 sm:p-8">
+          <InteractiveCard
+            tiltMax={2.2}
+            lift={-4}
+            spotlightColor="rgba(255, 53, 13, 0.14)"
+            className="grid grid-cols-1 md:grid-cols-[220px_minmax(0,1fr)] items-center gap-6 sm:gap-8 bg-surface border border-line hover:border-line-strong rounded-2xl p-5 sm:p-8 transition-colors"
+          >
             <figure className="w-full max-w-[180px] sm:max-w-[200px] mx-auto">
               <img
                 src={ASSETS.arcIndustriesLogo}
@@ -128,7 +149,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
                 the planning stage.
               </p>
             </div>
-          </div>
+          </InteractiveCard>
         </section>
       </ScrollReveal>
 
@@ -155,13 +176,21 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <figure className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-surface border border-line">
-            <ResilientImage
-              src={ASSETS.skylineVisor}
-              alt="Daylight cycling portrait with Dubai skyscrapers reflected in blue mirrored visor"
-              objectPosition="center 24%"
-              className="w-full h-full object-cover"
-            />
+          <InteractiveCard
+            as="figure"
+            tiltMax={3}
+            lift={-4}
+            spotlightColor="rgba(255, 255, 255, 0.14)"
+            className="group relative aspect-[4/3] rounded-2xl overflow-hidden bg-surface border border-line hover:border-line-strong transition-colors"
+          >
+            <ParallaxMedia range={14} className="w-full h-full">
+              <ResilientImage
+                src={ASSETS.skylineVisor}
+                alt="Daylight cycling portrait with Dubai skyscrapers reflected in blue mirrored visor"
+                objectPosition="center 24%"
+                className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+              />
+            </ParallaxMedia>
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent pointer-events-none" />
             <figcaption className="absolute bottom-5 left-5 right-5 space-y-1">
               <div className="text-xs font-mono text-accent">Cycling Scene · Dubai</div>
@@ -169,15 +198,24 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
                 Midday ride optics catching the skyline.
               </div>
             </figcaption>
-          </figure>
+          </InteractiveCard>
 
-          <figure className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-surface border border-line">
-            <ResilientImage
-              src={ASSETS.bwChestRig}
-              alt="Monochrome close-up adjusting chest camera harness before a cycling session"
-              objectPosition="center 22%"
-              className="w-full h-full object-cover"
-            />
+          <InteractiveCard
+            as="figure"
+            delay={MOTION_STAGGER.tight}
+            tiltMax={3}
+            lift={-4}
+            spotlightColor="rgba(255, 255, 255, 0.14)"
+            className="group relative aspect-[4/3] rounded-2xl overflow-hidden bg-surface border border-line hover:border-line-strong transition-colors"
+          >
+            <ParallaxMedia range={14} className="w-full h-full">
+              <ResilientImage
+                src={ASSETS.bwChestRig}
+                alt="Monochrome close-up adjusting chest camera harness before a cycling session"
+                objectPosition="center 22%"
+                className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+              />
+            </ParallaxMedia>
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent pointer-events-none" />
             <figcaption className="absolute bottom-5 left-5 right-5 space-y-1">
               <div className="text-xs font-mono text-accent">Field Portrait · POV Rig</div>
@@ -185,7 +223,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
                 Dialing in the chest mount before rolling out.
               </div>
             </figcaption>
-          </figure>
+          </InteractiveCard>
         </div>
       </section>
       </ScrollReveal>
@@ -201,17 +239,21 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {PRINCIPLES.map((item) => (
-            <div
+          {PRINCIPLES.map((item, idx) => (
+            <InteractiveCard
               key={item.index}
-              className="bg-surface border border-line rounded-2xl p-6 sm:p-8 space-y-3"
+              delay={idx * MOTION_STAGGER.tight}
+              tiltMax={3.2}
+              lift={-4}
+              spotlightColor="rgba(255, 53, 13, 0.13)"
+              className="bg-surface border border-line hover:border-line-strong rounded-2xl p-6 sm:p-8 space-y-3 transition-colors"
             >
               <div className="font-mono text-xs text-accent">{item.index}</div>
               <h3 className="font-display text-xl font-semibold text-primary">
                 {item.title}
               </h3>
               <p className="text-sm text-muted leading-relaxed">{item.body}</p>
-            </div>
+            </InteractiveCard>
           ))}
         </div>
       </section>
@@ -236,10 +278,14 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {STACK_GROUPS.map((group) => (
-            <div
+          {STACK_GROUPS.map((group, idx) => (
+            <InteractiveCard
               key={group.category}
-              className="bg-surface border border-line rounded-2xl p-6 space-y-4"
+              delay={idx * MOTION_STAGGER.tight}
+              tiltMax={3.6}
+              lift={-4}
+              spotlightColor="rgba(255, 53, 13, 0.12)"
+              className="bg-surface border border-line hover:border-line-strong rounded-2xl p-6 space-y-4 transition-colors"
             >
               <h3 className="font-display text-base font-semibold text-primary">
                 {group.category}
@@ -251,7 +297,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
                   </li>
                 ))}
               </ul>
-            </div>
+            </InteractiveCard>
           ))}
         </div>
       </section>
