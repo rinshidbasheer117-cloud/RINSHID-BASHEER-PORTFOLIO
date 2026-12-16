@@ -10,6 +10,7 @@ import {
 import { ResilientImage } from '../components/ResilientImage';
 import { LightboxModal } from '../components/LightboxModal';
 import { ParticlePosterEffect } from '../components/ParticlePosterEffect';
+import { OrbitalFlowEffect } from '../components/OrbitalFlowEffect';
 import {
   InteractiveCard,
   MaskReveal,
@@ -57,7 +58,7 @@ export function VisualsPage() {
             Visual Archive · {GALLERY_ITEMS.length} Frames
           </div>
           <MaskReveal delay={MOTION_STAGGER.tight}>
-            <h1 className="font-display text-[1.85rem] sm:text-4xl lg:text-[42px] font-bold tracking-[-0.03em] leading-[1.08] text-primary">
+            <h1 className="font-display text-[1.55rem] sm:text-3xl lg:text-[36px] font-extrabold uppercase tracking-[0.015em] leading-[1.14] text-primary">
               Cycling scenes, portraits, and visual edits.
             </h1>
           </MaskReveal>
@@ -158,6 +159,9 @@ export function VisualsPage() {
               {item.image === ASSETS.particleCyclist && (
                 <ParticlePosterEffect density="normal" />
               )}
+              {item.image === ASSETS.starTrailBike && (
+                <OrbitalFlowEffect density="normal" />
+              )}
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent opacity-80 sm:opacity-65 group-hover:opacity-95 transition-opacity duration-300 pointer-events-none" />
 
               <div className="absolute top-4 right-4 z-20 opacity-0 -translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]">
@@ -167,15 +171,15 @@ export function VisualsPage() {
               </div>
 
               <figcaption className="absolute bottom-0 inset-x-0 z-20 p-5 space-y-1 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-0.5">
-                <div className="flex items-center gap-2 text-[11px] text-secondary">
-                  <span className="text-accent font-medium">{item.series}</span>
+                <div className="flex items-center gap-2 text-[11px] text-white/80">
+                  <span className="text-[#FF8A6E] font-medium">{item.series}</span>
                   <span aria-hidden="true">·</span>
                   <span>{item.location}</span>
                 </div>
                 <div className="font-subdisplay text-2xl font-bold tracking-tight text-white">
                   {item.title}
                 </div>
-                <p className="text-xs text-muted line-clamp-2 pt-0.5">
+                <p className="text-xs text-white/75 line-clamp-2 pt-0.5">
                   {item.caption}
                 </p>
               </figcaption>

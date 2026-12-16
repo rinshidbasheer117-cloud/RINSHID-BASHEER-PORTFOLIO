@@ -357,24 +357,33 @@ interface ParallaxMediaProps {
 export function ParallaxMedia({
   children,
   className = '',
-  range = 24,
+  range = 14,
 }: ParallaxMediaProps) {
   const prefersReduced = usePortfolioReducedMotion();
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const safeRange = Math.min(range, 14);
+  const hasPositionClass = /\b(absolute|fixed|sticky)\b/.test(className);
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ['start end', 'end start'],
   });
-  const y = useTransform(scrollYProgress, [0, 1], [-range, range]);
+  const y = useTransform(scrollYProgress, [0, 1], [-safeRange, safeRange]);
 
   if (prefersReduced) {
-    return <div className={className}>{children}</div>;
+    return (
+      <div className={`${hasPositionClass ? '' : 'relative'} overflow-hidden ${className}`}>
+        {children}
+      </div>
+    );
   }
 
   return (
-    <div ref={containerRef} className={`relative overflow-hidden ${className}`}>
+    <div
+      ref={containerRef}
+      className={`${hasPositionClass ? '' : 'relative'} overflow-hidden ${className}`}
+    >
       <motion.div
-        style={{ y, scale: 1.07 }}
+        style={{ y, scale: 1.12 }}
         className="w-full h-full will-change-transform"
       >
         {children}

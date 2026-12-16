@@ -121,7 +121,7 @@ export function ContactPage() {
           <div className="space-y-4">
             <div className="text-xs font-medium text-accent">Get in Touch</div>
             <MaskReveal delay={MOTION_STAGGER.tight}>
-              <h1 className="font-display text-[1.85rem] sm:text-4xl lg:text-[42px] font-bold tracking-[-0.03em] leading-[1.08] text-primary">
+              <h1 className="font-display text-[1.55rem] sm:text-3xl lg:text-[36px] font-extrabold uppercase tracking-[0.015em] leading-[1.14] text-primary">
                 Let&apos;s build something focused.
               </h1>
             </MaskReveal>

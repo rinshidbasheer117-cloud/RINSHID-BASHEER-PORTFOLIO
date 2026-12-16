@@ -196,7 +196,6 @@ function PortfolioShell({
               initial={reducedMotion ? false : 'initial'}
               animate={reducedMotion ? undefined : 'animate'}
               exit={reducedMotion ? undefined : 'exit'}
-              className={activePage === 'overview' ? 'legacy-overview-theme' : undefined}
             >
               {activePage === 'overview' && (
                 <OverviewPage
@@ -214,7 +213,7 @@ function PortfolioShell({
           </AnimatePresence>
         </main>
 
-        <Footer onNavigate={navigate} />
+        <Footer onNavigate={navigate} showCta={activePage !== 'contact'} />
 
         <ProjectModal
           project={selectedProject}

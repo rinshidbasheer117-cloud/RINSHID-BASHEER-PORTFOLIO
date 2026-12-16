@@ -6,6 +6,7 @@ import { MOTION_DURATION, MOTION_EASE } from '../lib/motionTokens';
 import { usePortfolioReducedMotion } from './MotionPrimitives';
 import { ResilientImage } from './ResilientImage';
 import { ParticlePosterEffect } from './ParticlePosterEffect';
+import { OrbitalFlowEffect } from './OrbitalFlowEffect';
 
 interface LightboxModalProps {
   items: GalleryItem[];
@@ -196,6 +197,9 @@ export function LightboxModal({
                   />
                   {current.image === ASSETS.particleCyclist && (
                     <ParticlePosterEffect density="hero" />
+                  )}
+                  {current.image === ASSETS.starTrailBike && (
+                    <OrbitalFlowEffect density="hero" />
                   )}
                 </div>
               </motion.div>

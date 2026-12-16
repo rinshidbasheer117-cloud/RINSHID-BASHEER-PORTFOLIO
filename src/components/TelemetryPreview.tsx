@@ -159,7 +159,7 @@ export function TelemetryPreview() {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 bg-[#151515] border-t border-white/8">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 bg-[#151515] border-t border-white/10">
         <span className="text-xs text-[#A3A39E]">Interactive Ride Telemetry Preview</span>
         <div className="flex items-center gap-2">
           <motion.button

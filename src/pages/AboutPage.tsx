@@ -40,7 +40,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
           </div>
 
           <MaskReveal delay={MOTION_STAGGER.tight}>
-            <h1 className="font-display text-[1.85rem] sm:text-4xl lg:text-[42px] font-bold tracking-[-0.03em] leading-[1.08] text-primary">
+            <h1 className="font-display text-[1.55rem] sm:text-3xl lg:text-[36px] font-extrabold uppercase tracking-[0.015em] leading-[1.14] text-primary">
               Creative builder, visual designer, and road cyclist in Dubai.
             </h1>
           </MaskReveal>
@@ -90,7 +90,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
         {/* Paired Formal & Lifestyle Portraits (Noir Suit + Warm Bronze Elevator with Parallax) */}
         <div className="lg:col-span-5 grid grid-cols-2 gap-4">
           <figure className="aspect-[3/4] rounded-2xl overflow-hidden bg-surface border border-line relative">
-            <ParallaxMedia range={16} className="w-full h-full">
+            <ParallaxMedia range={12} className="absolute inset-0 w-full h-full">
               <ResilientImage
                 src={ASSETS.noirShadesSuit}
                 alt="Noir monochrome portrait of Rinshid Basheer in dark suit and shield sunglasses"
@@ -101,7 +101,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
             </ParallaxMedia>
           </figure>
           <figure className="aspect-[3/4] rounded-2xl overflow-hidden bg-surface border border-line mt-8 relative">
-            <ParallaxMedia range={20} className="w-full h-full">
+            <ParallaxMedia range={14} className="absolute inset-0 w-full h-full">
               <ResilientImage
                 src={ASSETS.bronzeElevator}
                 alt="Rinshid Basheer standing in a warm bronze elevator wearing a navy blazer"
@@ -181,19 +181,19 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
             tiltMax={3}
             lift={-4}
             spotlightColor="rgba(255, 255, 255, 0.14)"
-            className="group relative aspect-[4/3] rounded-2xl overflow-hidden bg-surface border border-line hover:border-line-strong transition-colors"
+            className="group relative aspect-[4/5] rounded-2xl overflow-hidden bg-surface border border-line hover:border-line-strong transition-colors"
           >
-            <ParallaxMedia range={14} className="w-full h-full">
+            <ParallaxMedia range={12} className="absolute inset-0 w-full h-full">
               <ResilientImage
                 src={ASSETS.skylineVisor}
                 alt="Daylight cycling portrait with Dubai skyscrapers reflected in blue mirrored visor"
-                objectPosition="center 24%"
+                objectPosition="center 22%"
                 className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
               />
             </ParallaxMedia>
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent pointer-events-none" />
             <figcaption className="absolute bottom-5 left-5 right-5 space-y-1">
-              <div className="text-xs font-mono text-accent">Cycling Scene · Dubai</div>
+              <div className="text-xs font-mono text-[#FF8A6E]">Cycling Scene · Dubai</div>
               <div className="text-sm font-medium text-white">
                 Midday ride optics catching the skyline.
               </div>
@@ -206,19 +206,19 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
             tiltMax={3}
             lift={-4}
             spotlightColor="rgba(255, 255, 255, 0.14)"
-            className="group relative aspect-[4/3] rounded-2xl overflow-hidden bg-surface border border-line hover:border-line-strong transition-colors"
+            className="group relative aspect-[4/5] rounded-2xl overflow-hidden bg-surface border border-line hover:border-line-strong transition-colors"
           >
-            <ParallaxMedia range={14} className="w-full h-full">
+            <ParallaxMedia range={12} className="absolute inset-0 w-full h-full">
               <ResilientImage
                 src={ASSETS.bwChestRig}
                 alt="Monochrome close-up adjusting chest camera harness before a cycling session"
-                objectPosition="center 22%"
+                objectPosition="center 20%"
                 className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
               />
             </ParallaxMedia>
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent pointer-events-none" />
             <figcaption className="absolute bottom-5 left-5 right-5 space-y-1">
-              <div className="text-xs font-mono text-accent">Field Portrait · POV Rig</div>
+              <div className="text-xs font-mono text-[#FF8A6E]">Field Portrait · POV Rig</div>
               <div className="text-sm font-medium text-white">
                 Dialing in the chest mount before rolling out.
               </div>

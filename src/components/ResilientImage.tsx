@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ImageOff } from 'lucide-react';
 
 interface ResilientImageProps {
@@ -20,13 +20,24 @@ export function ResilientImage({
   width,
   height,
 }: ResilientImageProps) {
+  const imgRef = useRef<HTMLImageElement | null>(null);
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth > 0) {
+      setLoaded(true);
+    } else {
+      setLoaded(false);
+    }
+  }, [src]);
 
   if (failed) {
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#1C1C1C] to-[#111111] text-[#8A8A85] p-6 text-center ${className}`}
+        className={`flex flex-col items-center justify-center bg-inset text-subtle p-6 text-center ${className}`}
         role="img"
         aria-label={alt}
       >
@@ -38,6 +49,7 @@ export function ResilientImage({
 
   return (
     <img
+      ref={imgRef}
       src={src}
       alt={alt}
       loading={loading}
@@ -47,7 +59,7 @@ export function ResilientImage({
       onLoad={() => setLoaded(true)}
       onError={() => setFailed(true)}
       style={{ objectPosition }}
-      className={`transition-opacity duration-500 ${loaded ? 'opacity-100' : 'opacity-0'} ${className}`}
+      className={`block transition-opacity duration-500 ${loaded ? 'opacity-100' : 'opacity-0'} ${className}`}
     />
   );
 }

@@ -1,6 +1,9 @@
 export type PageId = 'overview' | 'work' | 'visuals' | 'about' | 'contact';
 
-export type ProjectCategory = 'Interactive Apps' | 'Visual Edits';
+export type ProjectCategory =
+  | 'Kinetic Interfaces'
+  | 'Cycling Systems'
+  | 'Visual Direction';
 export type ProjectVisualMode =
   | 'telemetry-mockup'
   | 'inventory-mockup'
@@ -199,7 +202,7 @@ export const PROJECTS: ProjectItem[] = [
     index: '01',
     title: 'ARC Bike Studio 2.0',
     subtitle: 'Cycling telemetry and ride analysis workspace',
-    category: 'Interactive Apps',
+    category: 'Kinetic Interfaces',
     role: 'Cycling Analytics Product Build',
     summary:
       'A cycling telemetry workspace bringing route context, power and zone analysis, climbs, heatmaps, and ride comparisons into one interface. The project README also describes an AI coach and training-plan flow.',
@@ -230,7 +233,7 @@ export const PROJECTS: ProjectItem[] = [
     index: '02',
     title: 'ARC Bike Studio.AI',
     subtitle: 'Ride analysis, coaching, and library views',
-    category: 'Interactive Apps',
+    category: 'Cycling Systems',
     role: 'Cycling Product Interface Build',
     summary:
       'A ride-analysis workspace spanning route and climb views, power zones, coaching and planning, ride-library comparison, and sharing. Some advanced features depend on optional server configuration.',
@@ -261,7 +264,7 @@ export const PROJECTS: ProjectItem[] = [
     index: '03',
     title: 'Bike-Fit Lab — Ride Analysis Tracker',
     subtitle: 'Ride-file parsing, metrics, and analysis views',
-    category: 'Interactive Apps',
+    category: 'Cycling Systems',
     role: 'Ride Analysis Prototype',
     summary:
       'A custom cycling ride-analysis tracker. Its parser supports FIT, GPX, TCX, CSV, and JSON files, while the project includes power, climb, heatmap, and AI-coach views.',
@@ -280,7 +283,7 @@ export const PROJECTS: ProjectItem[] = [
     index: '04',
     title: 'FocusBeat — Focus & Task App',
     subtitle: 'Phase 1 productivity concept with timed sessions',
-    category: 'Interactive Apps',
+    category: 'Kinetic Interfaces',
     role: 'Product Concept & Interface',
     summary:
       'A Phase 1 productivity app organized around prioritized tasks and steps, focus and break timers, progress, and browser-generated audio loops.',
@@ -300,7 +303,7 @@ export const PROJECTS: ProjectItem[] = [
     index: '05',
     title: 'CycleWorks — Bike Operations',
     subtitle: 'Bicycle workflow and team commission tracking',
-    category: 'Interactive Apps',
+    category: 'Cycling Systems',
     role: 'Operations Interface Build',
     summary:
       'The active interface presents a bike-operations workspace moving bicycle records through service, inspection, listing, available, and sold, alongside commissions and sales history.',
@@ -321,7 +324,7 @@ export const PROJECTS: ProjectItem[] = [
     index: '06',
     title: 'VeloPulse — Bike-Ride Telemetry App',
     subtitle: 'Interactive bicycle telemetry UI, particle motion & tactile controls',
-    category: 'Interactive Apps',
+    category: 'Kinetic Interfaces',
     year: '2026',
     role: 'Product Concept, UI & Motion',
     summary:
@@ -342,7 +345,7 @@ export const PROJECTS: ProjectItem[] = [
     index: '07',
     title: 'CycleLedger — Bike Listings Inventory System',
     subtitle: 'Chronological workflow & margin rules for curated bicycles',
-    category: 'Interactive Apps',
+    category: 'Cycling Systems',
     year: '2026',
     role: 'Data Modeling & Interface Design',
     summary:
@@ -363,7 +366,7 @@ export const PROJECTS: ProjectItem[] = [
     index: '08',
     title: 'Visual Edits & Poster Art',
     subtitle: 'Particle-cloud cycling poster & nocturnal star-trail composite',
-    category: 'Visual Edits',
+    category: 'Visual Direction',
     year: '2026',
     role: 'Visual Direction & Compositing',
     summary:
@@ -461,7 +464,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     year: '2026',
     caption: 'High-contrast monochrome portrait outlined by warm amber rim light against pure black.',
     image: ASSETS.goldRimPortrait,
-    aspect: 'portrait',
+    aspect: 'tall',
     objectPosition: 'center 20%',
   },
   {

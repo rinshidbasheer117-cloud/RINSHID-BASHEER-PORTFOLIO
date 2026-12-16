@@ -69,18 +69,18 @@ export function InventoryPreview() {
   const rows =
     filter === 'all' ? SAMPLE_FLEET : SAMPLE_FLEET.filter((r) => r.status === filter);
 
-  const stageStyle = (status: Exclude<BikeStatus, 'all'>) => {
+  const stageTextColor = (status: Exclude<BikeStatus, 'all'>) => {
     switch (status) {
       case 'available':
-        return { dot: 'bg-emerald-400', text: 'text-emerald-300' };
+        return 'text-emerald-300';
       case 'listing':
-        return { dot: 'bg-[#FF6B3D]', text: 'text-[#FFB39A]' };
+        return 'text-[#FF8A6E]';
       case 'inspection':
-        return { dot: 'bg-amber-400', text: 'text-amber-200' };
+        return 'text-amber-200';
       case 'service':
-        return { dot: 'bg-sky-400', text: 'text-sky-200' };
+        return 'text-sky-200';
       default:
-        return { dot: 'bg-zinc-400', text: 'text-zinc-300' };
+        return 'text-zinc-300';
     }
   };
 
@@ -130,7 +130,6 @@ export function InventoryPreview() {
             ) : (
               rows.map((row) => {
                 const asking = Math.round(row.procurementAed * 1.5);
-                const badge = stageStyle(row.status);
                 return (
                   <tr key={row.sku} className="hover:bg-white/[0.03] transition-colors">
                     <td className="py-3 px-4">
@@ -150,8 +149,7 @@ export function InventoryPreview() {
                       AED {asking.toLocaleString()}
                     </td>
                     <td className="py-3 px-4 text-right capitalize whitespace-nowrap">
-                      <span className={`inline-flex items-center gap-1.5 font-medium ${badge.text}`}>
-                        <span className={`w-1.5 h-1.5 rounded-full ${badge.dot}`} aria-hidden="true" />
+                      <span className={`font-mono font-medium ${stageTextColor(row.status)}`}>
                         {row.status}
                       </span>
                     </td>

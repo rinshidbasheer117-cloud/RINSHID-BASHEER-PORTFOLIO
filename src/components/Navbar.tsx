@@ -186,7 +186,7 @@ export function Navbar({
       aria-label={theme === 'dark' ? 'Switch to day theme' : 'Switch to night theme'}
       title={theme === 'dark' ? 'Switch to day theme' : 'Switch to night theme'}
       aria-pressed={theme === 'light'}
-      className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-xl border border-line-strong px-2.5 text-primary hover:bg-control-hover transition-colors"
+      className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-xl border border-line hover:border-line-strong px-2.5 text-primary hover:bg-control-hover transition-colors whitespace-nowrap shrink-0"
     >
       {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
       <span className="text-[10px] sm:text-[11px] font-medium whitespace-nowrap">
@@ -208,7 +208,7 @@ export function Navbar({
           <button
             type="button"
             onClick={() => handleLinkClick('overview')}
-            className="inline-flex min-h-11 items-center font-display text-xs sm:text-[15px] font-bold tracking-[-0.02em] text-primary hover:text-accent transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex min-h-11 items-center font-display text-xs sm:text-sm font-extrabold uppercase tracking-[0.06em] text-primary hover:text-accent transition-colors whitespace-nowrap shrink-0"
           >
             {PROFILE.name}
           </button>
@@ -253,10 +253,10 @@ export function Navbar({
                 aria-expanded={motionSettingsOpen}
                 aria-controls={motionSettingsOpen ? 'desktop-motion-preferences' : undefined}
                 title="Motion preferences"
-                className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line-strong px-2.5 text-[11px] font-medium transition-colors ${
+                className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-2.5 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
                   motionPreference === 'reduce'
                     ? 'border-accent/50 bg-accent/10 text-accent'
-                    : 'border-line text-primary hover:bg-control-hover'
+                    : 'border-line hover:border-line-strong text-primary hover:bg-control-hover'
                 }`}
               >
                 <Accessibility className="h-4 w-4" />

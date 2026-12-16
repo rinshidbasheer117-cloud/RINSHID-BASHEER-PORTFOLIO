@@ -22,18 +22,18 @@ export function LoadingScreen({ reducedMotion }: LoadingScreenProps) {
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.12]"
+        className="pointer-events-none absolute inset-0 opacity-[0.1]"
         style={{
           backgroundImage:
-            'linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px)',
+            'linear-gradient(rgba(128,128,128,0.18) 1px, transparent 1px), linear-gradient(90deg, rgba(128,128,128,0.18) 1px, transparent 1px)',
           backgroundSize: '48px 48px',
           maskImage: 'linear-gradient(to bottom, black, transparent 72%)',
         }}
       />
 
       <div className="relative z-10 w-full max-w-xl">
-        <div className="flex items-center justify-between gap-4 border-b border-white/[0.09] pb-4">
-          <span className="font-display text-sm sm:text-base font-semibold tracking-tight text-primary">
+        <div className="flex items-center justify-between gap-4 border-b border-line pb-4">
+          <span className="font-display text-xs sm:text-sm font-extrabold uppercase tracking-[0.06em] text-primary">
             {PROFILE.name}
           </span>
           <span className="font-mono text-[10px] sm:text-xs tracking-[0.14em] text-subtle">
@@ -42,11 +42,10 @@ export function LoadingScreen({ reducedMotion }: LoadingScreenProps) {
         </div>
 
         <div className="py-12 sm:py-16">
-          <div className="flex items-center gap-3 text-xs font-mono uppercase tracking-[0.16em] text-accent-soft">
-            <span className="inline-block w-2 h-2 rounded-full bg-accent" aria-hidden="true" />
+          <div className="text-xs font-mono uppercase tracking-[0.16em] text-accent-soft">
             Preparing selected work
           </div>
-          <h1 className="mt-4 font-display text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.04] text-primary">
+          <h1 className="mt-4 font-display text-2xl sm:text-4xl font-extrabold uppercase tracking-[0.015em] leading-[1.12] text-primary">
             Design, cycling, and useful software.
           </h1>
           <p className="mt-4 max-w-md text-sm sm:text-base leading-relaxed text-subtle">
@@ -55,7 +54,7 @@ export function LoadingScreen({ reducedMotion }: LoadingScreenProps) {
         </div>
 
         <div className="space-y-3">
-          <div className="relative h-px overflow-hidden bg-white/[0.12]">
+          <div className="relative h-px overflow-hidden bg-control-strong">
             <motion.span
               initial={reducedMotion ? false : { scaleX: 0 }}
               animate={{ scaleX: 1 }}

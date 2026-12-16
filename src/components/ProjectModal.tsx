@@ -9,6 +9,7 @@ import { TelemetryPreview } from './TelemetryPreview';
 import { InventoryPreview } from './InventoryPreview';
 import { ProjectCardVisual } from './ProjectCardVisual';
 import { ParticlePosterEffect } from './ParticlePosterEffect';
+import { OrbitalFlowEffect } from './OrbitalFlowEffect';
 
 interface ProjectModalProps {
   project: ProjectItem | null;
@@ -194,7 +195,7 @@ export function ProjectModal({
                       <span key={tool} className="inline-flex items-center gap-2.5">
                         <span>{tool}</span>
                         {i < project.tools.length - 1 && (
-                          <span aria-hidden="true" className="text-white/25">
+                          <span aria-hidden="true" className="text-faint">
                             ·
                           </span>
                         )}
@@ -251,7 +252,7 @@ export function ProjectModal({
                         key={art.src}
                         className="rounded-xl overflow-hidden bg-canvas border border-line"
                       >
-                        <div className="relative aspect-[4/5] overflow-hidden bg-[#080808]">
+                        <div className="relative aspect-[4/5] overflow-hidden bg-inset">
                           <ResilientImage
                             src={art.src}
                             alt={art.alt}
@@ -261,6 +262,9 @@ export function ProjectModal({
                           />
                           {art.src === ASSETS.particleCyclist && (
                             <ParticlePosterEffect density="normal" />
+                          )}
+                          {art.src === ASSETS.starTrailBike && (
+                            <OrbitalFlowEffect density="normal" />
                           )}
                         </div>
                         <figcaption className="px-4 py-3 text-xs text-secondary border-t border-line">
@@ -276,19 +280,19 @@ export function ProjectModal({
                 {/* Editorial Breakdown */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2 border-t border-line">
                   <div className="space-y-2">
-                    <h3 className="text-xs font-medium text-accent">01. The Challenge</h3>
+                    <h3 className="font-mono text-xs font-medium text-accent">01. The Challenge</h3>
                     <p className="text-sm text-muted leading-relaxed">
                       {project.challenge}
                     </p>
                   </div>
                   <div className="space-y-2">
-                    <h3 className="text-xs font-medium text-accent">02. The Craft</h3>
+                    <h3 className="font-mono text-xs font-medium text-accent">02. The Craft</h3>
                     <p className="text-sm text-muted leading-relaxed">
                       {project.craft}
                     </p>
                   </div>
                   <div className="space-y-2">
-                    <h3 className="text-xs font-medium text-accent">03. The Outcome</h3>
+                    <h3 className="font-mono text-xs font-medium text-accent">03. The Outcome</h3>
                     <p className="text-sm text-muted leading-relaxed">
                       {project.outcome}
                     </p>
