@@ -208,14 +208,14 @@ export function Navbar({
           <button
             type="button"
             onClick={() => handleLinkClick('overview')}
-            className="inline-flex min-h-11 items-center font-display text-sm sm:text-[17px] font-semibold tracking-tight text-primary hover:text-accent transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex min-h-11 items-center font-display text-xs sm:text-[15px] font-bold tracking-[-0.02em] text-primary hover:text-accent transition-colors whitespace-nowrap shrink-0"
           >
             {PROFILE.name}
           </button>
 
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-7 text-sm font-medium"
+            className="hidden lg:flex items-center gap-7 text-sm font-medium"
           >
             {NAV_LINKS.map((item) => {
               const isActive = activePage === item.id;
@@ -245,7 +245,7 @@ export function Navbar({
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {themeButton}
 
-            <div className="relative hidden md:block" ref={motionSettingsRef}>
+            <div className="relative hidden lg:block" ref={motionSettingsRef}>
               <button
                 type="button"
                 onClick={() => setMotionSettingsOpen((open) => !open)}
@@ -283,7 +283,7 @@ export function Navbar({
               </AnimatePresence>
             </div>
 
-            <MagneticAction strength={5} className="hidden sm:inline-block">
+            <MagneticAction strength={5} className="hidden lg:inline-block">
               <button
                 type="button"
                 onClick={() => handleLinkClick('contact')}
@@ -304,7 +304,7 @@ export function Navbar({
               ref={menuButtonRef}
               aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileOpen}
-              className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-xl text-primary hover:bg-control-hover transition-colors"
+              className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-xl text-primary hover:bg-control-hover transition-colors"
             >
               {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -329,7 +329,7 @@ export function Navbar({
               opacity: 0,
               transition: { duration: MOTION_DURATION.sm, ease: MOTION_EASE.exit },
             }}
-            className="fixed inset-0 z-30 bg-canvas/96 backdrop-blur-xl md:hidden flex flex-col justify-between pt-24 pb-8 px-6 overflow-y-auto"
+            className="fixed inset-0 z-30 bg-canvas/96 backdrop-blur-xl lg:hidden flex flex-col justify-between pt-24 pb-8 px-6 overflow-y-auto"
           >
             <nav aria-label="Mobile navigation" className="flex flex-col divide-y divide-line">
               {[...NAV_LINKS, { id: 'contact' as PageId, label: 'Get in Touch' }].map(
@@ -359,7 +359,7 @@ export function Navbar({
                       className="flex items-center justify-between py-4 text-left"
                     >
                       <span
-                        className={`font-display text-3xl font-semibold tracking-tight ${
+                        className={`font-subdisplay text-4xl font-bold tracking-tight ${
                           isActive ? 'text-accent' : 'text-primary'
                         }`}
                       >

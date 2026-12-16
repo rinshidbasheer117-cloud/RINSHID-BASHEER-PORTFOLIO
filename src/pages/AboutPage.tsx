@@ -27,7 +27,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
   const reducedMotion = usePortfolioReducedMotion();
 
   return (
-    <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-36 pb-20 sm:pb-28 space-y-24">
+    <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-32 sm:pt-36 pb-20 sm:pb-28 space-y-24">
       {/* Intro Split + Editorial Studio & Elevator Portraits */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
         <div className="lg:col-span-7 space-y-6">
@@ -40,7 +40,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
           </div>
 
           <MaskReveal delay={MOTION_STAGGER.tight}>
-            <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight leading-[1.06] text-primary">
+            <h1 className="font-display text-[1.85rem] sm:text-4xl lg:text-[42px] font-bold tracking-[-0.03em] leading-[1.08] text-primary">
               Creative builder, visual designer, and road cyclist in Dubai.
             </h1>
           </MaskReveal>
@@ -140,7 +140,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
               </div>
               <h2
                 id="arc-industries-heading"
-                className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-primary"
+                className="font-subdisplay text-3xl sm:text-5xl font-bold tracking-[-0.01em] text-primary"
               >
                 ARC INDUSTRIES
               </h2>
@@ -161,7 +161,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
             <div className="text-xs font-medium text-accent">
               01. Road & Field Perspective
             </div>
-            <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-primary">
+            <h2 className="font-subdisplay text-3xl sm:text-5xl font-bold tracking-[-0.01em] leading-[1.04] text-primary">
               Built from early rides and POV capture.
             </h2>
           </div>
@@ -233,7 +233,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
       <section className="space-y-10 pt-12 border-t border-line">
         <div className="space-y-3 max-w-xl">
           <div className="text-xs font-medium text-accent">02. Principles</div>
-          <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-primary">
+          <h2 className="font-subdisplay text-3xl sm:text-5xl font-bold tracking-[-0.01em] leading-[1.04] text-primary">
             Standards I hold every project to.
           </h2>
         </div>
@@ -249,7 +249,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
               className="bg-surface border border-line hover:border-line-strong rounded-2xl p-6 sm:p-8 space-y-3 transition-colors"
             >
               <div className="font-mono text-xs text-accent">{item.index}</div>
-              <h3 className="font-display text-xl font-semibold text-primary">
+              <h3 className="font-subdisplay text-2xl sm:text-[26px] font-bold tracking-tight text-primary">
                 {item.title}
               </h3>
               <p className="text-sm text-muted leading-relaxed">{item.body}</p>
@@ -267,7 +267,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
             <div className="text-xs font-medium text-accent">
               03. Tools & Environment
             </div>
-            <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-primary">
+            <h2 className="font-subdisplay text-3xl sm:text-5xl font-bold tracking-[-0.01em] leading-[1.04] text-primary">
               Built on Linux, shipped to the modern web.
             </h2>
           </div>
@@ -287,7 +287,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
               spotlightColor="rgba(255, 53, 13, 0.12)"
               className="bg-surface border border-line hover:border-line-strong rounded-2xl p-6 space-y-4 transition-colors"
             >
-              <h3 className="font-display text-base font-semibold text-primary">
+              <h3 className="font-subdisplay text-xl font-bold tracking-tight text-primary">
                 {group.category}
               </h3>
               <ul className="divide-y divide-line border-t border-line">

@@ -85,7 +85,7 @@ export const ASSETS = {
 
   // Visual Edits & Poster Art (2)
   particleCyclist: '/assets/aistudio/file_0000000062188243a920acc6d5b52862_8996bc93.png',
-  starTrailBike: '/assets/aistudio/file_0000000023a08246b2305dda9eb84320_3e13b1cf.png',
+  starTrailBike: '/assets/aistudio/file_0000000023a08246b2305dda9eb84320_81494fe0.png',
 
   // Selected repository UI captures (example ride data)
   arcBikeStudioOverview: '/assets/projects/arc-bike-studio-2.0-overview.png',

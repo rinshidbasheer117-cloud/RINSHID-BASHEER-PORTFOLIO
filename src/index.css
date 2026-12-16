@@ -2,8 +2,9 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
-  --font-display: "Archivo", system-ui, sans-serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-display: "Unbounded", system-ui, sans-serif;
+  --font-subdisplay: "Barlow Condensed", system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
@@ -115,6 +116,8 @@
     color: var(--ui-primary);
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    overflow-x: clip;
+    max-width: 100%;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -122,11 +125,17 @@
   body {
     background-color: var(--ui-canvas);
     color: var(--ui-primary);
-    overflow-x: hidden;
+    overflow-x: clip;
+    max-width: 100%;
   }
 
-  h1, h2, h3, h4 {
+  h1 {
     font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  h2, h3, h4 {
+    font-family: var(--font-subdisplay);
     text-wrap: balance;
   }
 

@@ -114,14 +114,14 @@ export function ContactPage() {
   };
 
   return (
-    <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-36 pb-20 sm:pb-28">
+    <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-32 sm:pt-36 pb-20 sm:pb-28">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
         {/* Left Column: Direct Details + Portrait */}
         <div className="lg:col-span-5 space-y-8">
           <div className="space-y-4">
             <div className="text-xs font-medium text-accent">Get in Touch</div>
             <MaskReveal delay={MOTION_STAGGER.tight}>
-              <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight leading-[1.06] text-primary">
+              <h1 className="font-display text-[1.85rem] sm:text-4xl lg:text-[42px] font-bold tracking-[-0.03em] leading-[1.08] text-primary">
                 Let&apos;s build something focused.
               </h1>
             </MaskReveal>
@@ -149,7 +149,7 @@ export function ContactPage() {
                 />
               </div>
               <div className="min-w-0">
-                <div className="font-display text-base font-semibold text-primary">
+                <div className="font-subdisplay text-xl font-bold tracking-tight text-primary">
                   {PROFILE.name}
                 </div>
                 <div className="text-xs text-subtle mt-0.5">
@@ -229,7 +229,7 @@ export function ContactPage() {
                 <Check className="w-6 h-6" />
               </div>
               <div className="space-y-2">
-                <h2 className="font-display text-2xl sm:text-3xl font-semibold text-primary">
+                <h2 className="font-subdisplay text-3xl sm:text-4xl font-bold tracking-tight text-primary">
                   Draft ready, {submitted.name}.
                 </h2>
                 <p className="text-sm text-muted leading-relaxed max-w-lg">

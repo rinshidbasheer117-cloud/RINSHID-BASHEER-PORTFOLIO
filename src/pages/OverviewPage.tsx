@@ -2,8 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
-  ChevronLeft,
-  ChevronRight,
   Plus,
   Minus,
   Pause,
@@ -22,6 +20,7 @@ import {
 } from '../data/portfolio';
 import { ResilientImage } from '../components/ResilientImage';
 import { ProjectCardVisual } from '../components/ProjectCardVisual';
+import { ParticlePosterEffect } from '../components/ParticlePosterEffect';
 import {
   InteractiveCard,
   MagneticAction,
@@ -50,7 +49,7 @@ const DISCIPLINE_IMAGE_DIMENSIONS: Record<
 > = {
   'telemetry-motion': { width: 1024, height: 1536 },
   'cycling-culture': { width: 1084, height: 1439 },
-  'visual-edits': { width: 256, height: 320 },
+  'visual-edits': { width: 1122, height: 1402 },
   'field-capture': { width: 1084, height: 1337 },
 };
 
@@ -67,7 +66,7 @@ function DisciplineCopy({
         <div className="text-xs font-mono text-[#9A9A95]">
           Discipline {discipline.index} / 04
         </div>
-        <h3 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#F5F5F3]">
+        <h3 className="font-subdisplay text-3xl sm:text-4xl font-bold tracking-[-0.01em] leading-[1.06] text-[#F5F5F3]">
           {discipline.title}
         </h3>
         <p className="text-sm sm:text-base text-[#B5B5B0] leading-relaxed">
@@ -127,7 +126,6 @@ export function OverviewPage({
   const [isDocumentVisible, setIsDocumentVisible] = useState(true);
   const [isInView, setIsInView] = useState(false);
   const [openFaqId, setOpenFaqId] = useState<string | null>(FAQS[0].id);
-  const trackRef = useRef<HTMLDivElement | null>(null);
   const disciplineCardRef = useRef<HTMLDivElement | null>(null);
   const reducedMotion = usePortfolioReducedMotion();
   const autoplayEnabled = !reducedMotion && !manualPause && !isHovered && !isFocused && isInView && isDocumentVisible;
@@ -161,22 +159,12 @@ export function OverviewPage({
     return () => observer.disconnect();
   }, []);
 
-  const scrollTrack = (direction: 'left' | 'right') => {
-    const el = trackRef.current;
-    if (!el) return;
-    const step = Math.min(el.clientWidth * 0.82, 460);
-    el.scrollBy({
-      left: direction === 'right' ? step : -step,
-      behavior: reducedMotion ? 'instant' : 'smooth',
-    });
-  };
-
   const currentDiscipline = DISCIPLINES[activeTab];
 
   return (
     <div className="space-y-24 sm:space-y-32 pb-20 sm:pb-28">
       {/* 1. Split Hero + Full-Width Metric Strip */}
-      <section className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-32">
+      <section className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-32 sm:pt-36">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch [@media(orientation:landscape)_and_(max-height:500px)]:grid-cols-2 [@media(orientation:landscape)_and_(max-height:500px)]:gap-4">
           {/* Left Typographic Anchor */}
           <div className="lg:col-span-7 flex flex-col justify-between bg-[#171717] border border-white/[0.08] rounded-2xl p-6 sm:p-10 lg:p-12">
@@ -188,12 +176,12 @@ export function OverviewPage({
               </div>
 
               <MaskReveal delay={MOTION_STAGGER.tight}>
-                <h1 className="font-display text-[clamp(2.2rem,4.1vw,3.85rem)] font-bold leading-[1.06] tracking-[-0.03em] text-[#F5F5F3]">
+                <h1 className="font-display text-[clamp(1.75rem,3.4vw,3.15rem)] font-bold leading-[1.08] tracking-[-0.03em] text-[#F5F5F3]">
                   {PROFILE.heroHeadline}
                 </h1>
               </MaskReveal>
 
-              <p className="text-base sm:text-[17px] text-[#B0B0AA] leading-relaxed max-w-xl">
+              <p className="text-sm sm:text-base text-[#B0B0AA] leading-relaxed max-w-xl">
                 {PROFILE.heroLead}
               </p>
             </div>
@@ -270,7 +258,7 @@ export function OverviewPage({
               spotlightColor="rgba(255, 53, 13, 0.14)"
               className="bg-[#171717] border border-white/[0.08] hover:border-white/20 rounded-xl px-5 py-5 sm:px-6 sm:py-6 flex flex-col justify-between transition-colors"
             >
-              <div className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#F5F5F3] tabular-nums">
+              <div className="font-subdisplay text-3xl sm:text-4xl font-bold tracking-tight text-[#F5F5F3] tabular-nums">
                 {item.value}
               </div>
               <div className="text-xs sm:text-sm text-[#9A9A95] mt-1.5">
@@ -318,7 +306,7 @@ export function OverviewPage({
             <div className="text-xs font-medium text-[#FF350D]">
               01. Core Disciplines
             </div>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-semibold tracking-tight leading-[1.08] text-[#F5F5F3]">
+            <h2 className="font-subdisplay text-3xl sm:text-4xl lg:text-[48px] font-bold tracking-[-0.01em] leading-[1.04] text-[#F5F5F3]">
               Where cycling life, visual direction, and software craft meet.
             </h2>
           </div>
@@ -395,7 +383,7 @@ export function OverviewPage({
                       {item.focusStat}
                     </span>
                   </div>
-                  <div className="relative z-10 font-display text-sm sm:text-base font-semibold mt-1.5 truncate">
+                  <div className="relative z-10 font-subdisplay text-base sm:text-lg font-bold tracking-tight mt-1.5 truncate">
                     {item.shortLabel}
                   </div>
 
@@ -498,9 +486,12 @@ export function OverviewPage({
                       alt={currentDiscipline.imageAlt}
                       objectPosition="center 22%"
                       {...DISCIPLINE_IMAGE_DIMENSIONS[currentDiscipline.id]}
-                      className={`absolute inset-0 h-full w-full ${currentDiscipline.id === 'telemetry-motion' ? 'object-contain' : 'object-cover'} [@media(orientation:landscape)_and_(max-height:500px)]:object-contain`}
+                      className={`absolute inset-0 h-full w-full ${currentDiscipline.id === 'telemetry-motion' ? 'object-contain bg-black' : 'object-cover'} [@media(orientation:landscape)_and_(max-height:500px)]:object-contain`}
                     />
-                    <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/80 via-black/35 to-transparent pointer-events-none">
+                    {currentDiscipline.id === 'telemetry-motion' && (
+                      <ParticlePosterEffect density="hero" />
+                    )}
+                    <div className="absolute inset-x-0 bottom-0 z-20 p-4 bg-gradient-to-t from-black/80 via-black/35 to-transparent pointer-events-none">
                       <span className="text-xs text-[#D5D5D0]">
                         {currentDiscipline.sceneCredit}
                       </span>
@@ -522,28 +513,12 @@ export function OverviewPage({
             <div className="text-xs font-medium text-[#FF350D]">
               02. Selected Work
             </div>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-semibold tracking-tight leading-[1.08] text-[#F5F5F3]">
+            <h2 className="font-subdisplay text-3xl sm:text-4xl lg:text-[48px] font-bold tracking-[-0.01em] leading-[1.04] text-[#F5F5F3]">
               Eight selected projects—ride analysis, focus tools, and visual art.
             </h2>
           </div>
 
           <div className="flex items-center gap-3 self-start sm:self-end">
-            <button
-              type="button"
-              onClick={() => scrollTrack('left')}
-              aria-label="Scroll projects left"
-              className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-xl bg-[#1A1A1A] border border-white/10 text-[#F5F5F3] hover:border-[#FF350D] transition-colors"
-            >
-              <ChevronLeft className="w-5 h-5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollTrack('right')}
-              aria-label="Scroll projects right"
-              className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-xl bg-[#1A1A1A] border border-white/10 text-[#F5F5F3] hover:border-[#FF350D] transition-colors"
-            >
-              <ChevronRight className="w-5 h-5" />
-            </button>
             <button
               type="button"
               onClick={() => onNavigate('work')}
@@ -555,18 +530,17 @@ export function OverviewPage({
           </div>
         </div>
 
-        <div
-          ref={trackRef}
-          className="flex lg:grid lg:grid-cols-3 gap-5 overflow-x-auto lg:overflow-visible no-scrollbar snap-x snap-mandatory pb-2 lg:pb-0 -mx-4 px-4 sm:mx-0 sm:px-0"
-        >
-          {PROJECTS.map((project, idx) => (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          {PROJECTS.map((project, idx) => {
+            const isInventoryCard = project.visualMode === 'inventory-mockup';
+            return (
             <InteractiveCard
               key={project.id}
               as="article"
               delay={Math.min(idx * MOTION_STAGGER.tight, 0.24)}
               tiltMax={3.2}
               lift={-6}
-              spotlightColor={`${project.accentColor}26`}
+              spotlightColor={isInventoryCard ? 'rgba(255, 255, 255, 0.12)' : `${project.accentColor}26`}
               onClick={() => onSelectProject(project)}
               onKeyDown={(event) => {
                 if (event.key === 'Enter' || event.key === ' ') {
@@ -578,18 +552,22 @@ export function OverviewPage({
               tabIndex={0}
               ariaHasPopup="dialog"
               ariaLabel={`Open ${project.title} project details`}
-              className="group snap-start shrink-0 w-[86vw] sm:w-[410px] lg:w-auto rounded-2xl overflow-hidden bg-[#171717] border border-white/[0.08] hover:border-white/25 transition-colors cursor-pointer flex flex-col"
+              className="group w-full rounded-2xl overflow-hidden bg-[#171717] border border-white/[0.08] hover:border-white/25 transition-colors cursor-pointer flex flex-col"
             >
               {/* Floating color atmosphere inside each card */}
               <div
                 aria-hidden="true"
-                style={{ backgroundColor: project.accentColor }}
-                className="card-ambient-a pointer-events-none absolute -top-16 -right-16 w-52 h-52 rounded-full blur-[90px] opacity-20 group-hover:opacity-35 transition-opacity duration-500"
+                style={{ backgroundColor: isInventoryCard ? '#FFFFFF' : project.accentColor }}
+                className={`card-ambient-a pointer-events-none absolute -top-16 -right-16 w-52 h-52 rounded-full blur-[90px] transition-opacity duration-500 ${
+                  isInventoryCard ? 'opacity-[0.06] group-hover:opacity-[0.12]' : 'opacity-20 group-hover:opacity-35'
+                }`}
               />
               <div
                 aria-hidden="true"
-                style={{ backgroundColor: project.accentColor }}
-                className="card-ambient-b pointer-events-none absolute -bottom-20 -left-16 w-48 h-48 rounded-full blur-[95px] opacity-15 group-hover:opacity-28 transition-opacity duration-500"
+                style={{ backgroundColor: isInventoryCard ? '#FFFFFF' : project.accentColor }}
+                className={`card-ambient-b pointer-events-none absolute -bottom-20 -left-16 w-48 h-48 rounded-full blur-[95px] transition-opacity duration-500 ${
+                  isInventoryCard ? 'opacity-[0.04] group-hover:opacity-[0.09]' : 'opacity-15 group-hover:opacity-28'
+                }`}
               />
 
               {/* Live UI Mockup or Actual Visual Edit Artwork (No Personal Portraits) */}
@@ -608,7 +586,7 @@ export function OverviewPage({
                       </>
                     )}
                   </div>
-                  <h3 className="font-display text-xl font-semibold tracking-tight text-[#F5F5F3] group-hover:text-white">
+                  <h3 className="font-subdisplay text-2xl font-bold tracking-[-0.01em] leading-[1.1] text-[#F5F5F3] group-hover:text-white">
                     {project.title}
                   </h3>
                   <p className="text-sm text-[#A6A6A1] leading-relaxed line-clamp-2">
@@ -633,7 +611,8 @@ export function OverviewPage({
                 </div>
               </div>
             </InteractiveCard>
-          ))}
+            );
+          })}
         </div>
       </section>
       </ScrollReveal>
@@ -657,7 +636,7 @@ export function OverviewPage({
                 <div className="text-xs text-[#D5D5D0] font-mono">
                   Personal Studio Portrait
                 </div>
-                <div className="font-display text-lg font-semibold text-white">
+                <div className="font-subdisplay text-2xl font-bold tracking-tight text-white">
                   Built honestly in public, improved every ride.
                 </div>
               </div>
@@ -678,7 +657,7 @@ export function OverviewPage({
               <div className="text-xs font-medium text-[#FF350D]">
                 03. Process & Questions
               </div>
-              <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight leading-[1.1] text-[#F5F5F3]">
+              <h2 className="font-subdisplay text-3xl sm:text-5xl font-bold tracking-[-0.01em] leading-[1.04] text-[#F5F5F3]">
                 How I work, what I build, and where it is heading.
               </h2>
             </div>
@@ -694,7 +673,7 @@ export function OverviewPage({
                       aria-expanded={isOpen}
                       className="w-full flex items-center justify-between gap-4 text-left group"
                     >
-                      <span className="font-display text-base sm:text-lg font-medium text-[#F5F5F3] group-hover:text-white transition-colors">
+                      <span className="font-subdisplay text-xl sm:text-2xl font-semibold tracking-tight text-[#F5F5F3] group-hover:text-white transition-colors">
                         {faq.question}
                       </span>
                       <span
@@ -767,7 +746,7 @@ export function OverviewPage({
             <div className="text-xs font-mono text-[#FF350D]">
               Open for Collaborations · Dubai & Remote
             </div>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.06] text-white">
+            <h2 className="font-display text-2xl sm:text-4xl lg:text-[42px] font-bold tracking-[-0.03em] leading-[1.08] text-white">
               Have a project, ride story, or interface worth building?
             </h2>
             <p className="text-sm sm:text-base text-[#D0D0CB] leading-relaxed max-w-lg">

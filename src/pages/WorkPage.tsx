@@ -31,7 +31,7 @@ export function WorkPage({ onSelectProject }: WorkPageProps) {
       : PROJECTS.filter((project) => project.category === filter);
 
   return (
-    <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-36 pb-20 sm:pb-28 space-y-12">
+    <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-32 sm:pt-36 pb-20 sm:pb-28 space-y-12">
       {/* Header + Gliding Segmented Filter Controls */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-8 border-b border-line">
         <div className="space-y-4 max-w-2xl">
@@ -39,7 +39,7 @@ export function WorkPage({ onSelectProject }: WorkPageProps) {
             Selected Work · {String(PROJECTS.length).padStart(2, '0')} Projects
           </div>
           <MaskReveal delay={MOTION_STAGGER.tight}>
-            <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight leading-[1.06] text-primary">
+            <h1 className="font-display text-[1.85rem] sm:text-4xl lg:text-[42px] font-bold tracking-[-0.03em] leading-[1.08] text-primary">
               Cycling analysis, focus tools, and visual work.
             </h1>
           </MaskReveal>
@@ -84,15 +84,16 @@ export function WorkPage({ onSelectProject }: WorkPageProps) {
         </div>
       </div>
 
-      {/* Interactive Bento Grid with 3D Tilt + Cursor Spotlight */}
+      {/* Interactive Bento Grid: single-column portrait stack on mobile, 2-column on desktop */}
       <motion.div
         layout={!reducedMotion}
-        className="grid grid-cols-1 md:grid-cols-12 gap-6"
+        className="grid grid-cols-1 lg:grid-cols-12 gap-6"
       >
         <AnimatePresence mode="popLayout">
           {filtered.map((project, idx) => {
             const isFullWidthShowcase =
               filter === 'All' && project.visualMode === 'visual-art-diptych';
+            const isInventoryCard = project.visualMode === 'inventory-mockup';
 
             return (
               <InteractiveCard
@@ -101,9 +102,9 @@ export function WorkPage({ onSelectProject }: WorkPageProps) {
                 layout
                 layoutId={`project-card-${project.id}`}
                 delay={Math.min(idx * MOTION_STAGGER.tight, 0.24)}
-                tiltMax={isFullWidthShowcase ? 2.2 : 3.4}
+                tiltMax={isFullWidthShowcase ? 2.2 : 3.2}
                 lift={-6}
-                spotlightColor={`${project.accentColor}26`}
+                spotlightColor={isInventoryCard ? 'rgba(255, 255, 255, 0.12)' : `${project.accentColor}24`}
                 onClick={() => onSelectProject(project)}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter' || event.key === ' ') {
@@ -117,20 +118,32 @@ export function WorkPage({ onSelectProject }: WorkPageProps) {
                 ariaLabel={`Open ${project.title} project details`}
                 className={`group rounded-2xl overflow-hidden bg-surface border border-line hover:border-line-strong transition-colors cursor-pointer ${
                   isFullWidthShowcase
-                    ? 'md:col-span-12 grid grid-cols-1 lg:grid-cols-12'
-                    : 'md:col-span-6 flex flex-col'
+                    ? 'lg:col-span-12 grid grid-cols-1 lg:grid-cols-12'
+                    : 'lg:col-span-6 flex flex-col'
                 }`}
               >
                 {/* Floating internal color atmosphere */}
                 <div
                   aria-hidden="true"
-                  style={{ backgroundColor: project.accentColor }}
-                  className="card-ambient-a pointer-events-none absolute -top-20 -right-20 w-64 h-64 rounded-full blur-[110px] opacity-18 group-hover:opacity-34 transition-opacity duration-500"
+                  style={{
+                    backgroundColor: isInventoryCard ? '#FFFFFF' : project.accentColor,
+                  }}
+                  className={`card-ambient-a pointer-events-none absolute -top-20 -right-20 w-64 h-64 rounded-full blur-[110px] transition-opacity duration-500 ${
+                    isInventoryCard
+                      ? 'opacity-[0.06] group-hover:opacity-[0.12]'
+                      : 'opacity-18 group-hover:opacity-34'
+                  }`}
                 />
                 <div
                   aria-hidden="true"
-                  style={{ backgroundColor: project.accentColor }}
-                  className="card-ambient-b pointer-events-none absolute -bottom-24 -left-16 w-56 h-56 rounded-full blur-[110px] opacity-12 group-hover:opacity-26 transition-opacity duration-500"
+                  style={{
+                    backgroundColor: isInventoryCard ? '#FFFFFF' : project.accentColor,
+                  }}
+                  className={`card-ambient-b pointer-events-none absolute -bottom-24 -left-16 w-56 h-56 rounded-full blur-[110px] transition-opacity duration-500 ${
+                    isInventoryCard
+                      ? 'opacity-[0.04] group-hover:opacity-[0.09]'
+                      : 'opacity-12 group-hover:opacity-26'
+                  }`}
                 />
 
                 <div className={isFullWidthShowcase ? 'lg:col-span-7' : ''}>
@@ -155,7 +168,7 @@ export function WorkPage({ onSelectProject }: WorkPageProps) {
                       )}
                     </div>
 
-                    <h2 className="font-display text-2xl font-semibold tracking-tight text-primary">
+                    <h2 className="font-subdisplay text-2xl sm:text-[30px] font-bold tracking-[-0.01em] leading-[1.08] text-primary">
                       {project.title}
                     </h2>
 

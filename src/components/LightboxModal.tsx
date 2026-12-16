@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import type { GalleryItem } from '../data/portfolio';
+import { ASSETS, type GalleryItem } from '../data/portfolio';
 import { MOTION_DURATION, MOTION_EASE } from '../lib/motionTokens';
 import { usePortfolioReducedMotion } from './MotionPrimitives';
 import { ResilientImage } from './ResilientImage';
+import { ParticlePosterEffect } from './ParticlePosterEffect';
 
 interface LightboxModalProps {
   items: GalleryItem[];
@@ -186,12 +187,17 @@ export function LightboxModal({
                 }}
                 className="relative max-h-[72vh] w-full flex items-center justify-center overflow-hidden rounded-xl"
               >
-                <ResilientImage
-                  src={current.image}
-                  alt={current.title}
-                  loading="eager"
-                  className="max-h-[72vh] max-w-full w-auto h-auto object-contain rounded-xl border border-line shadow-2xl"
-                />
+                <div className="relative inline-flex items-center justify-center max-h-[72vh] max-w-full overflow-hidden rounded-xl border border-line shadow-2xl">
+                  <ResilientImage
+                    src={current.image}
+                    alt={current.title}
+                    loading="eager"
+                    className="max-h-[72vh] max-w-full w-auto h-auto object-contain block"
+                  />
+                  {current.image === ASSETS.particleCyclist && (
+                    <ParticlePosterEffect density="hero" />
+                  )}
+                </div>
               </motion.div>
             </AnimatePresence>
 
@@ -210,7 +216,7 @@ export function LightboxModal({
             className="max-w-4xl w-full mx-auto flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-3 border-t border-line"
           >
             <div className="space-y-1">
-              <h3 id="lightbox-title" className="font-display text-lg font-semibold text-primary">
+              <h3 id="lightbox-title" className="font-subdisplay text-2xl font-bold tracking-tight text-primary">
                 {current.title}
               </h3>
               <p className="text-xs sm:text-sm text-muted">{current.caption}</p>

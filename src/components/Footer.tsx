@@ -24,7 +24,7 @@ export function Footer({ onNavigate }: FooterProps) {
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 pb-12 border-b border-line">
           <div className="lg:col-span-6 space-y-4">
-            <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-primary max-w-md">
+            <h2 className="font-subdisplay text-3xl sm:text-4xl font-bold tracking-[-0.01em] leading-[1.06] text-primary max-w-md">
               Building sharper web craft and athletic visual stories.
             </h2>
             <p className="text-sm text-subtle max-w-md leading-relaxed">

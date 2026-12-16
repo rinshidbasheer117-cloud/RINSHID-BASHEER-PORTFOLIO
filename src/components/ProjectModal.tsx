@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { X, ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { PROJECTS, type ProjectItem } from '../data/portfolio';
+import { ASSETS, PROJECTS, type ProjectItem } from '../data/portfolio';
 import { MOTION_DURATION, MOTION_EASE } from '../lib/motionTokens';
 import { ResilientImage } from './ResilientImage';
 import { usePortfolioReducedMotion } from './MotionPrimitives';
 import { TelemetryPreview } from './TelemetryPreview';
 import { InventoryPreview } from './InventoryPreview';
 import { ProjectCardVisual } from './ProjectCardVisual';
+import { ParticlePosterEffect } from './ParticlePosterEffect';
 
 interface ProjectModalProps {
   project: ProjectItem | null;
@@ -179,7 +180,7 @@ export function ProjectModal({
                 <div className="space-y-3">
                   <h2
                     id="project-modal-title"
-                    className="font-display text-2xl sm:text-4xl font-semibold tracking-tight text-primary"
+                    className="font-subdisplay text-3xl sm:text-5xl font-bold tracking-tight leading-[1.04] text-primary"
                   >
                     {project.title}
                   </h2>
@@ -250,7 +251,7 @@ export function ProjectModal({
                         key={art.src}
                         className="rounded-xl overflow-hidden bg-canvas border border-line"
                       >
-                        <div className="aspect-[4/5] overflow-hidden">
+                        <div className="relative aspect-[4/5] overflow-hidden bg-[#080808]">
                           <ResilientImage
                             src={art.src}
                             alt={art.alt}
@@ -258,6 +259,9 @@ export function ProjectModal({
                             objectPosition={art.objectPosition ?? 'center center'}
                             loading="eager"
                           />
+                          {art.src === ASSETS.particleCyclist && (
+                            <ParticlePosterEffect density="normal" />
+                          )}
                         </div>
                         <figcaption className="px-4 py-3 text-xs text-secondary border-t border-line">
                           {art.label}

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePortfolioReducedMotion } from './MotionPrimitives';
-import type { ProjectItem } from '../data/portfolio';
+import { ASSETS, type ProjectItem } from '../data/portfolio';
 import { ResilientImage } from './ResilientImage';
+import { ParticlePosterEffect } from './ParticlePosterEffect';
 
 interface ProjectCardVisualProps {
   project: ProjectItem;
@@ -131,28 +132,61 @@ function TelemetryCardMockup({
 
 function InventoryCardMockup({ compact }: { compact?: boolean }) {
   const miniRows = [
-    { sku: 'RB-104', bike: 'Factor O2 VAM', flow: 'Jan 08 → Jan 18', asking: 'AED 13,800', status: 'Listing' },
-    { sku: 'RB-109', bike: 'Allez Sprint', flow: 'Jan 19 → Jan 29', asking: 'AED 7,200', status: 'Available' },
-    { sku: 'RB-112', bike: 'Ultimate CF SL', flow: 'Feb 02 → Feb 12', asking: 'AED 9,600', status: 'Inspection' },
+    {
+      sku: 'RB-104',
+      bike: 'Factor O2 VAM',
+      flow: 'Jan 08 → Jan 18',
+      asking: 'AED 13,800',
+      status: 'Listing',
+      dot: 'bg-[#FF6B3D]',
+      statusColor: 'text-[#FFB39A]',
+    },
+    {
+      sku: 'RB-109',
+      bike: 'Allez Sprint',
+      flow: 'Jan 19 → Jan 29',
+      asking: 'AED 7,200',
+      status: 'Available',
+      dot: 'bg-emerald-400',
+      statusColor: 'text-emerald-300',
+    },
+    {
+      sku: 'RB-112',
+      bike: 'Ultimate CF SL',
+      flow: 'Feb 02 → Feb 12',
+      asking: 'AED 9,600',
+      status: 'Inspection',
+      dot: 'bg-amber-400',
+      statusColor: 'text-amber-200',
+    },
   ];
 
   return (
     <div
       className={`relative w-full ${
-        compact ? 'h-64 sm:h-72' : 'h-72 sm:h-80'
-      } bg-[#0D0D0D] overflow-hidden p-5 sm:p-6 flex flex-col justify-between border-b border-white/[0.06]`}
+        compact ? 'min-h-[268px] sm:h-72' : 'min-h-[290px] sm:h-80'
+      } bg-[#0E0E10] overflow-hidden p-5 sm:p-6 flex flex-col justify-between gap-4 border-b border-white/[0.06]`}
     >
       <div
         aria-hidden="true"
-        className="card-ambient-b pointer-events-none absolute -bottom-10 -right-8 w-44 h-44 rounded-full bg-[#EA580C]/20 blur-[68px]"
+        className="pointer-events-none absolute inset-0 opacity-[0.14]"
+        style={{
+          backgroundImage:
+            'radial-gradient(rgba(255,255,255,0.2) 1px, transparent 1px)',
+          backgroundSize: '20px 20px',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="card-ambient-b pointer-events-none absolute -top-12 -right-10 w-44 h-44 rounded-full bg-white/[0.06] blur-[72px]"
       />
       <div className="relative z-10 flex items-center justify-between gap-3 text-[10px] sm:text-[11px] font-mono text-[#9A9A95]">
-        <span>CYCLELEDGER</span>
-        <span className="text-[#FF906F] shrink-0">UI MOCKUP · SAMPLE DATA</span>
+        <span className="tracking-wider text-[#D5D5D0]">CYCLELEDGER</span>
+        <span className="text-[#FF8A6E] shrink-0">UI MOCKUP · SAMPLE DATA</span>
       </div>
 
-      <div className="relative z-10 rounded-xl bg-[#151515] border border-white/[0.08] overflow-hidden">
-        <div className="grid grid-cols-12 gap-2 px-3.5 py-2 border-b border-white/[0.07] text-[10px] font-mono text-[#7E7E79]">
+      <div className="relative z-10 rounded-xl bg-white/[0.035] backdrop-blur-sm border border-white/[0.08] overflow-hidden">
+        <div className="grid grid-cols-12 gap-2 px-3.5 py-2 bg-white/[0.03] border-b border-white/[0.08] text-[10px] font-mono text-[#8A8A85]">
           <span className="col-span-5">MODEL</span>
           <span className="col-span-4 text-right">ASKING</span>
           <span className="col-span-3 text-right">STAGE</span>
@@ -164,17 +198,22 @@ function InventoryCardMockup({ compact }: { compact?: boolean }) {
                 <div className="text-[#F5F5F3] font-medium truncate">{row.bike}</div>
                 <div className="font-mono text-[10px] text-[#7E7E79] truncate">{row.flow}</div>
               </div>
-              <div className="col-span-4 text-right font-mono text-[11px] text-[#FF350D] tabular-nums whitespace-nowrap">
+              <div className="col-span-4 text-right font-mono text-[11px] font-semibold text-[#F5F5F3] tabular-nums whitespace-nowrap">
                 {row.asking}
               </div>
-              <div className="col-span-3 text-right text-[11px] text-[#C8C8C2] truncate">{row.status}</div>
+              <div className="col-span-3 text-right">
+                <span className={`inline-flex items-center justify-end gap-1.5 text-[11px] font-medium ${row.statusColor} truncate`}>
+                  <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${row.dot}`} aria-hidden="true" />
+                  <span className="truncate">{row.status}</span>
+                </span>
+              </div>
             </div>
           ))}
         </div>
       </div>
 
       <div className="relative z-10 flex items-center justify-between gap-3 text-[10px] sm:text-[11px] text-[#8A8A85]">
-        <span>Purchase → Service → Inspection → Listing</span>
+        <span className="truncate">Purchase → Service → Inspection → Listing</span>
         <span className="font-mono text-[#D0D0CB] tabular-nums shrink-0">5 stages</span>
       </div>
     </div>
@@ -241,7 +280,7 @@ function CycleWorksMockup({ compact }: { compact?: boolean }) {
       <div className="relative z-10 space-y-5">
         <div>
           <div className="text-xs font-mono text-[#8A8A85]">BIKE LIFECYCLE</div>
-          <h4 className="font-display text-xl sm:text-2xl font-semibold text-[#F5F5F3] mt-1">Operations pipeline</h4>
+          <h4 className="font-subdisplay text-2xl sm:text-3xl font-bold tracking-tight text-[#F5F5F3] mt-1">Operations pipeline</h4>
         </div>
         <div className="space-y-2.5">
           {stages.map((stage, index) => (
@@ -316,23 +355,27 @@ function VisualArtDiptych({
   return (
     <div
       className={`relative w-full ${
-        compact ? 'h-64 sm:h-72' : 'h-72 sm:h-80'
+        compact ? 'h-72 sm:h-80' : 'h-80 sm:h-96'
       } bg-[#0B0B0B] overflow-hidden grid grid-cols-2 gap-1.5 p-1.5 border-b border-white/[0.06]`}
     >
-      {artworks.map((art) => (
-        <div key={art.src} className="relative overflow-hidden rounded-xl bg-[#111111]">
-          <ResilientImage
-            src={art.src}
-            alt={art.alt}
-            objectPosition={art.objectPosition ?? 'center center'}
-            className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none" />
-          <div className="absolute bottom-2.5 left-3 right-3 text-[11px] font-medium text-[#E5E5E0] truncate">
-            {art.label}
+      {artworks.map((art) => {
+        const isParticlePoster = art.src === ASSETS.particleCyclist;
+        return (
+          <div key={art.src} className="relative overflow-hidden rounded-xl bg-[#090909]">
+            <ResilientImage
+              src={art.src}
+              alt={art.alt}
+              objectPosition={art.objectPosition ?? 'center center'}
+              className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+            />
+            {isParticlePoster && <ParticlePosterEffect density="compact" />}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none" />
+            <div className="absolute bottom-2.5 left-3 right-3 z-20 text-[11px] font-medium text-[#E5E5E0] truncate">
+              {art.label}
+            </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
