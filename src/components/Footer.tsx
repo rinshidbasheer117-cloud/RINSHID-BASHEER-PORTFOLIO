@@ -12,6 +12,7 @@ import {
 import { motion } from 'motion/react';
 import { ASSETS, PROFILE, type PageId } from '../data/portfolio';
 import { FooterHorizonCanvas } from './FooterHorizonCanvas';
+import { SculptedCornerFillets } from './SculptedCornerFillets';
 import {
   MagneticAction,
   RollingText,
@@ -45,90 +46,80 @@ export function Footer({ onNavigate, showCta = true }: FooterProps) {
       {showCta && (
         <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
           <div className="rounded-[24px] bg-surface border border-line p-2 sm:p-2.5">
-            <div className="relative isolate overflow-hidden rounded-[18px] bg-[#131820]">
-              {/* True Photographic Morning Fog Continuation from desertMistWalk */}
-              <img
-                src={ASSETS.desertMistWalk}
-                alt=""
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center scale-125 blur-[48px] saturate-115 opacity-90 select-none"
-              />
+            <div className="relative">
               <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0A0E15]/88 via-[#0A0E15]/64 to-[#0A0E15]/14 md:bg-gradient-to-r md:from-[#0A0E15]/90 md:via-[#0A0E15]/70 md:to-transparent"
-              />
+                data-glass-backdrop="dark"
+                className="relative isolate overflow-hidden rounded-[18px] bg-[#131820]"
+              >
+                {/* True Photographic Morning Fog Continuation from desertMistWalk */}
+                <img
+                  src={ASSETS.desertMistWalk}
+                  alt=""
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center scale-125 blur-[48px] saturate-115 opacity-90 select-none"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0A0E15]/88 via-[#0A0E15]/64 to-[#0A0E15]/14 md:bg-gradient-to-r md:from-[#0A0E15]/90 md:via-[#0A0E15]/70 md:to-transparent"
+                />
 
-              <div className="relative z-10 grid grid-cols-1 md:grid-cols-12 items-center">
-                {/* Integrated Collaboration Copy */}
-                <div className="md:col-span-7 p-6 sm:p-9 lg:p-12 md:pb-24 space-y-5">
-                  <div className="font-hud text-xs font-medium uppercase tracking-[0.1em] text-[#FF5A36]">
-                    Open for Collaborations · Dubai &amp; Remote
-                  </div>
-                  <h2 className="font-display text-2xl sm:text-3xl lg:text-[36px] font-extrabold uppercase tracking-[0.015em] leading-[1.14] text-[#F9F7F3] drop-shadow-[0_2px_18px_rgba(0,0,0,0.45)]">
-                    Have a project, ride story, or interface worth building?
-                  </h2>
-                  <p className="text-sm sm:text-base text-white/78 leading-relaxed max-w-xl">
-                    Reach out directly to collaborate on a web experience, cycling tool, or
-                    visual direction study.
-                  </p>
-                  <div className="pt-2 flex flex-wrap items-center gap-4">
-                    <MagneticAction strength={6}>
-                      <motion.button
-                        type="button"
-                        whileTap={reducedMotion ? undefined : { scale: 0.97 }}
-                        onClick={() => onNavigate('contact')}
-                        className="group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-accent hover:bg-accent-hover text-accent-foreground text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
+                <div className="relative z-10 grid grid-cols-1 md:grid-cols-12 items-center">
+                  {/* Integrated Collaboration Copy */}
+                  <div className="md:col-span-7 p-6 sm:p-9 lg:p-12 md:pb-24 space-y-5">
+                    <div className="font-hud text-xs font-medium uppercase tracking-[0.1em] text-[#FF5A36]">
+                      Open for Collaborations · Dubai &amp; Remote
+                    </div>
+                    <h2 className="font-display text-2xl sm:text-3xl lg:text-[36px] font-extrabold uppercase tracking-[0.015em] leading-[1.14] text-[#F9F7F3] drop-shadow-[0_2px_18px_rgba(0,0,0,0.45)]">
+                      Have a project, ride story, or interface worth building?
+                    </h2>
+                    <p className="text-sm sm:text-base text-white/78 leading-relaxed max-w-xl">
+                      Reach out directly to collaborate on a web experience, cycling tool, or
+                      visual direction study.
+                    </p>
+                    <div className="pt-2 flex flex-wrap items-center gap-4">
+                      <MagneticAction strength={6}>
+                        <motion.button
+                          type="button"
+                          whileTap={reducedMotion ? undefined : { scale: 0.97 }}
+                          onClick={() => onNavigate('contact')}
+                          className="group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-accent hover:bg-accent-hover text-accent-foreground text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
+                        >
+                          <RollingText text="Start a Conversation" />
+                          <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+                        </motion.button>
+                      </MagneticAction>
+                      <a
+                        href={PROFILE.instagramUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="group inline-flex items-center gap-1.5 px-4 py-3 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] backdrop-blur-md border border-white/15 text-sm font-medium text-white transition-colors whitespace-nowrap shrink-0"
                       >
-                        <RollingText text="Start a Conversation" />
-                        <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
-                      </motion.button>
-                    </MagneticAction>
-                    <a
-                      href={PROFILE.instagramUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="group inline-flex items-center gap-1.5 px-4 py-3 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] backdrop-blur-md border border-white/15 text-sm font-medium text-white transition-colors whitespace-nowrap shrink-0"
-                    >
-                      <RollingText text={`Follow ${PROFILE.handle}`} />
-                      <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    </a>
+                        <RollingText text={`Follow ${PROFILE.handle}`} />
+                        <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      </a>
+                    </div>
                   </div>
-                </div>
 
-                {/* Full-Width Untouched Dawn Fog Track Portrait (1440×1800) */}
-                <div className="md:col-span-5 relative flex items-end justify-center overflow-hidden">
-                  <div
-                    style={{ aspectRatio: '1440 / 1800' }}
-                    className="relative w-full overflow-hidden"
-                  >
-                    <img
-                      src={ASSETS.desertMistWalk}
-                      alt="Rinshid walking road bicycle along fog-covered cycling track in the UAE"
-                      loading="lazy"
-                      className="discipline-blend-photo block w-full h-full object-cover object-center select-none"
-                    />
+                  {/* Full-Width Untouched Dawn Fog Track Portrait (1440×1800) */}
+                  <div className="md:col-span-5 relative flex items-end justify-center overflow-hidden">
+                    <div
+                      style={{ aspectRatio: '1440 / 1800' }}
+                      className="relative w-full overflow-hidden"
+                    >
+                      <img
+                        src={ASSETS.desertMistWalk}
+                        alt="Rinshid walking road bicycle along fog-covered cycling track in the UAE"
+                        loading="lazy"
+                        className="discipline-blend-photo block w-full h-full object-cover object-center select-none"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
 
               {/* Sculpted Bottom-Left Corner Pocket */}
-              <div className="pointer-events-none absolute bottom-0 left-0 z-20 bg-surface rounded-tr-[18px] pr-3 pt-2.5 pb-1 pl-1">
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 16 16"
-                  className="pointer-events-none absolute w-4 h-4 bottom-full left-0"
-                  style={{ transform: 'rotate(270deg)' }}
-                >
-                  <path d="M0 0 H16 A16 16 0 0 0 0 16 Z" fill="var(--ui-surface)" />
-                </svg>
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 16 16"
-                  className="pointer-events-none absolute w-4 h-4 bottom-0 left-full"
-                  style={{ transform: 'rotate(270deg)' }}
-                >
-                  <path d="M0 0 H16 A16 16 0 0 0 0 16 Z" fill="var(--ui-surface)" />
-                </svg>
+              <div className="pointer-events-none absolute -bottom-[2px] -left-[2px] z-20 bg-surface rounded-tr-[18px] pr-3 pt-2.5 pb-1.5 pl-1.5">
+                <SculptedCornerFillets corner="bottom-left" />
                 <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-control border border-line font-hud text-[11px] font-semibold uppercase tracking-[0.08em] text-secondary tabular-nums">
                   <span className="text-accent">25.20° N</span>
                   <span aria-hidden="true" className="text-faint hidden sm:inline">
@@ -139,23 +130,8 @@ export function Footer({ onNavigate, showCta = true }: FooterProps) {
               </div>
 
               {/* Sculpted Bottom-Right Corner Pocket (Safe over Lower-Right Asphalt) */}
-              <div className="pointer-events-none absolute bottom-0 right-0 z-20 bg-surface rounded-tl-[18px] pl-3.5 pt-2.5 pb-1 pr-1.5 text-right">
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 16 16"
-                  className="pointer-events-none absolute w-4 h-4 bottom-full right-0"
-                  style={{ transform: 'rotate(180deg)' }}
-                >
-                  <path d="M0 0 H16 A16 16 0 0 0 0 16 Z" fill="var(--ui-surface)" />
-                </svg>
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 16 16"
-                  className="pointer-events-none absolute w-4 h-4 bottom-0 right-full"
-                  style={{ transform: 'rotate(180deg)' }}
-                >
-                  <path d="M0 0 H16 A16 16 0 0 0 0 16 Z" fill="var(--ui-surface)" />
-                </svg>
+              <div className="pointer-events-none absolute -bottom-[2px] -right-[2px] z-20 bg-surface rounded-tl-[18px] pl-3.5 pt-2.5 pb-1.5 pr-2 text-right">
+                <SculptedCornerFillets corner="bottom-right" />
                 <div className="font-hud text-[10px] font-semibold uppercase tracking-[0.08em] text-accent leading-tight">
                   UAE Desert
                 </div>
@@ -169,7 +145,10 @@ export function Footer({ onNavigate, showCta = true }: FooterProps) {
       )}
 
       {/* Unified Atmospheric Stage: Footer Typography + Navigation integrated directly over the Geodesic Dome Horizon */}
-      <div className="relative isolate overflow-hidden border-t border-white/10 bg-[#07090D] min-h-[540px] sm:min-h-[560px] lg:min-h-[590px] flex flex-col justify-between">
+      <div
+        data-glass-backdrop="dark"
+        className="relative isolate overflow-hidden border-t border-white/10 bg-[#07090D] min-h-[540px] sm:min-h-[560px] lg:min-h-[590px] flex flex-col justify-between"
+      >
         {/* Live Geodesic Dome + Crimson Mist + Dubai Skyline Canvas (pure ambient motion, no video controls) */}
         <FooterHorizonCanvas />
 

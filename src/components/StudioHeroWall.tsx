@@ -8,28 +8,10 @@ import {
   usePortfolioReducedMotion,
 } from './MotionPrimitives';
 import { MOTION_STAGGER } from '../lib/motionTokens';
+import { SculptedCornerFillets } from './SculptedCornerFillets';
 
 interface StudioHeroWallProps {
   onNavigate: (page: PageId) => void;
-}
-
-function HeroConcaveFillet({
-  rotation,
-  className = '',
-}: {
-  rotation: 0 | 90 | 180 | 270;
-  className?: string;
-}) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 16 16"
-      className={`pointer-events-none absolute w-4 h-4 ${className}`}
-      style={{ transform: `rotate(${rotation}deg)` }}
-    >
-      <path d="M0 0 H16 A16 16 0 0 0 0 16 Z" fill="var(--ui-surface)" />
-    </svg>
-  );
 }
 
 /**
@@ -48,7 +30,11 @@ export function StudioHeroWall({ onNavigate }: StudioHeroWallProps) {
     <section className="w-full px-2 sm:px-4 lg:px-6">
       {/* Signature Sculpted Architectural Bezel extending flush from the top of the page */}
       <div className="max-w-[1360px] mx-auto rounded-b-[28px] bg-surface border-x border-b border-line px-2 pb-2 sm:px-2.5 sm:pb-2.5 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.55)]">
-        <div className="relative isolate w-full overflow-hidden rounded-b-[20px] bg-[#090807]">
+        <div className="relative w-full">
+          <div
+            data-glass-backdrop="dark"
+            className="relative isolate w-full overflow-hidden rounded-b-[20px] bg-[#090807]"
+          >
           {/* Cohesive full-frame ambient studio atmosphere — uniform across left, top, and right */}
           <div
             aria-hidden="true"
@@ -141,11 +127,11 @@ export function StudioHeroWall({ onNavigate }: StudioHeroWallProps) {
               </div>
             </div>
           </div>
+          </div>
 
           {/* Preserved Sculpted Inverted-Corner Card Pocket (Bottom-Left): About & Coordinates */}
-          <div className="absolute bottom-0 left-0 z-20 bg-surface rounded-tr-[18px] pr-3 pt-2.5 pb-0.5 pl-0.5">
-            <HeroConcaveFillet rotation={270} className="bottom-full left-0" />
-            <HeroConcaveFillet rotation={270} className="bottom-0 left-full" />
+          <div className="absolute -bottom-[2px] -left-[2px] z-20 bg-surface rounded-tr-[18px] pr-3 pt-2.5 pb-1 pl-1">
+            <SculptedCornerFillets corner="bottom-left" />
             <button
               type="button"
               onClick={() => onNavigate('about')}
@@ -166,9 +152,8 @@ export function StudioHeroWall({ onNavigate }: StudioHeroWallProps) {
           </div>
 
           {/* Preserved Sculpted Inverted-Corner Card Pocket (Bottom-Right): Studio Frame Caption */}
-          <div className="hidden sm:block absolute bottom-0 right-0 z-20 bg-surface rounded-tl-[18px] pl-3.5 pt-2.5 pb-1 pr-1.5 text-right">
-            <HeroConcaveFillet rotation={180} className="bottom-full right-0" />
-            <HeroConcaveFillet rotation={180} className="bottom-0 right-full" />
+          <div className="hidden sm:block absolute -bottom-[2px] -right-[2px] z-20 bg-surface rounded-tl-[18px] pl-3.5 pt-2.5 pb-1.5 pr-2 text-right">
+            <SculptedCornerFillets corner="bottom-right" />
             <div className="flex items-center justify-end gap-1.5 font-hud text-[10px] uppercase tracking-[0.08em] leading-tight">
               <span className="text-accent font-semibold">DUBAI</span>
               <span aria-hidden="true" className="text-faint">·</span>

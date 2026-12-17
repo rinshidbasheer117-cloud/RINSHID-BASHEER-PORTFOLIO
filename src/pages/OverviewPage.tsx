@@ -20,6 +20,7 @@ import {
 import { ProjectCardVisual } from '../components/ProjectCardVisual';
 import { StudioHeroWall } from '../components/StudioHeroWall';
 import { DisciplineEditorialStage } from '../components/DisciplineEditorialStage';
+import { SculptedCornerFillets } from '../components/SculptedCornerFillets';
 import {
   InteractiveCard,
   RollingText,
@@ -418,75 +419,65 @@ export function OverviewPage({
         <section className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-12">
           {/* Unified Full-Width Sculpted Architectural Card — true #000000 continuity with Gold-Rim Portrait */}
           <div className="rounded-[24px] bg-surface border border-line p-2 sm:p-2.5">
-            <div className="relative isolate overflow-hidden rounded-[18px] bg-black">
-              <div className="relative z-10 grid grid-cols-1 md:grid-cols-12 items-center">
-                {/* Integrated Editorial Header & Story Lead */}
-                <div className="md:col-span-7 p-6 sm:p-9 lg:p-12 md:pb-24 space-y-5">
-                  <div className="inline-flex items-center gap-2 font-hud text-xs font-medium uppercase tracking-[0.1em] text-white/65">
-                    <span className="text-[#FF5A36] font-semibold">
-                      03. PROCESS &amp; QUESTIONS
-                    </span>
-                    <span aria-hidden="true" className="text-white/30">
-                      ·
-                    </span>
-                    <span>DUBAI STUDIO</span>
+            <div className="relative">
+              <div
+                data-glass-backdrop="dark"
+                className="relative isolate overflow-hidden rounded-[18px] bg-black"
+              >
+                <div className="relative z-10 grid grid-cols-1 md:grid-cols-12 items-center">
+                  {/* Integrated Editorial Header & Story Lead */}
+                  <div className="md:col-span-7 p-6 sm:p-9 lg:p-12 md:pb-24 space-y-5">
+                    <div className="inline-flex items-center gap-2 font-hud text-xs font-medium uppercase tracking-[0.1em] text-white/65">
+                      <span className="text-[#FF5A36] font-semibold">
+                        03. PROCESS &amp; QUESTIONS
+                      </span>
+                      <span aria-hidden="true" className="text-white/30">
+                        ·
+                      </span>
+                      <span>DUBAI STUDIO</span>
+                    </div>
+
+                    <h2 className="font-subdisplay text-3xl sm:text-5xl lg:text-[54px] font-bold tracking-[-0.01em] leading-[1.03] text-[#F9F7F3] max-w-xl">
+                      How I work, what I build, and where it is heading.
+                    </h2>
+
+                    <p className="text-sm sm:text-base text-white/72 leading-relaxed max-w-lg">
+                      Built honestly in public on Linux, refined through real road rides,
+                      and focused on crisp typography, tactile motion, and useful tools.
+                    </p>
+
+                    <div className="pt-1">
+                      <button
+                        type="button"
+                        onClick={() => onNavigate('about')}
+                        className="group inline-flex items-center gap-2.5 px-5 py-3 rounded-xl bg-white/[0.08] hover:bg-[#FF350D] hover:text-[#111111] backdrop-blur-md border border-white/15 text-sm font-semibold text-white transition-colors whitespace-nowrap"
+                      >
+                        <span>More about my story &amp; Linux stack</span>
+                        <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+                      </button>
+                    </div>
                   </div>
 
-                  <h2 className="font-subdisplay text-3xl sm:text-5xl lg:text-[54px] font-bold tracking-[-0.01em] leading-[1.03] text-[#F9F7F3] max-w-xl">
-                    How I work, what I build, and where it is heading.
-                  </h2>
-
-                  <p className="text-sm sm:text-base text-white/72 leading-relaxed max-w-lg">
-                    Built honestly in public on Linux, refined through real road rides,
-                    and focused on crisp typography, tactile motion, and useful tools.
-                  </p>
-
-                  <div className="pt-1">
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('about')}
-                      className="group inline-flex items-center gap-2.5 px-5 py-3 rounded-xl bg-white/[0.08] hover:bg-[#FF350D] hover:text-[#111111] backdrop-blur-md border border-white/15 text-sm font-semibold text-white transition-colors whitespace-nowrap"
+                  {/* Untouched Full-Proportion Gold-Rim Portrait (1024×1536) on True #000000 Black */}
+                  <div className="md:col-span-5 relative flex items-end justify-center overflow-hidden">
+                    <div
+                      style={{ aspectRatio: '1024 / 1536' }}
+                      className="relative w-full max-w-[440px] md:max-w-none mx-auto overflow-hidden"
                     >
-                      <span>More about my story &amp; Linux stack</span>
-                      <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Untouched Full-Proportion Gold-Rim Portrait (1024×1536) on True #000000 Black */}
-                <div className="md:col-span-5 relative flex items-end justify-center overflow-hidden">
-                  <div
-                    style={{ aspectRatio: '1024 / 1536' }}
-                    className="relative w-full max-w-[440px] md:max-w-none mx-auto overflow-hidden"
-                  >
-                    <img
-                      src={ASSETS.goldRimPortrait}
-                      alt="Monochrome portrait of Rinshid Basheer with golden rim light"
-                      loading="lazy"
-                      className="block w-full h-full object-cover object-center select-none"
-                    />
+                      <img
+                        src={ASSETS.goldRimPortrait}
+                        alt="Monochrome portrait of Rinshid Basheer with golden rim light"
+                        loading="lazy"
+                        className="block w-full h-full object-cover object-center select-none"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
 
               {/* Sculpted Bottom-Left Corner Pocket */}
-              <div className="pointer-events-auto absolute bottom-0 left-0 z-20 bg-surface rounded-tr-[18px] pr-3 pt-2.5 pb-1 pl-1">
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 16 16"
-                  className="pointer-events-none absolute w-4 h-4 bottom-full left-0"
-                  style={{ transform: 'rotate(270deg)' }}
-                >
-                  <path d="M0 0 H16 A16 16 0 0 0 0 16 Z" fill="var(--ui-surface)" />
-                </svg>
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 16 16"
-                  className="pointer-events-none absolute w-4 h-4 bottom-0 left-full"
-                  style={{ transform: 'rotate(270deg)' }}
-                >
-                  <path d="M0 0 H16 A16 16 0 0 0 0 16 Z" fill="var(--ui-surface)" />
-                </svg>
+              <div className="pointer-events-auto absolute -bottom-[2px] -left-[2px] z-20 bg-surface rounded-tr-[18px] pr-3 pt-2.5 pb-1.5 pl-1.5">
+                <SculptedCornerFillets corner="bottom-left" />
                 <button
                   type="button"
                   onClick={() => onNavigate('about')}
@@ -499,23 +490,8 @@ export function OverviewPage({
               </div>
 
               {/* Sculpted Bottom-Right Corner Pocket (Face-Safe over Dark Jacket) */}
-              <div className="pointer-events-none absolute bottom-0 right-0 z-20 bg-surface rounded-tl-[18px] pl-3.5 pt-2.5 pb-1 pr-1.5 text-right max-w-[68%] sm:max-w-[340px]">
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 16 16"
-                  className="pointer-events-none absolute w-4 h-4 bottom-full right-0"
-                  style={{ transform: 'rotate(180deg)' }}
-                >
-                  <path d="M0 0 H16 A16 16 0 0 0 0 16 Z" fill="var(--ui-surface)" />
-                </svg>
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 16 16"
-                  className="pointer-events-none absolute w-4 h-4 bottom-0 right-full"
-                  style={{ transform: 'rotate(180deg)' }}
-                >
-                  <path d="M0 0 H16 A16 16 0 0 0 0 16 Z" fill="var(--ui-surface)" />
-                </svg>
+              <div className="pointer-events-none absolute -bottom-[2px] -right-[2px] z-20 bg-surface rounded-tl-[18px] pl-3.5 pt-2.5 pb-1.5 pr-2 text-right max-w-[68%] sm:max-w-[340px]">
+                <SculptedCornerFillets corner="bottom-right" />
                 <div className="font-hud text-[10px] font-semibold uppercase tracking-[0.08em] text-accent leading-tight">
                   Studio Portrait
                 </div>

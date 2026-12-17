@@ -91,20 +91,63 @@ export function Navbar({
   onMotionPreferenceChange,
   systemReducedMotion,
 }: NavbarProps) {
-  const [scrolled, setScrolled] = useState(false);
+  const [overDarkBackdrop, setOverDarkBackdrop] = useState(
+    () => theme === 'dark' || activePage === 'overview',
+  );
   const [mobileOpen, setMobileOpen] = useState(false);
   const [motionSettingsOpen, setMotionSettingsOpen] = useState(false);
+  const navBarRef = useRef<HTMLDivElement | null>(null);
   const motionSettingsRef = useRef<HTMLDivElement | null>(null);
   const mobileDrawerRef = useRef<HTMLDivElement | null>(null);
   const menuButtonRef = useRef<HTMLButtonElement | null>(null);
   const reducedMotion = usePortfolioReducedMotion();
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+    let rafId = 0;
+
+    const evaluateBackdrop = () => {
+      if (theme === 'dark') {
+        setOverDarkBackdrop(true);
+        return;
+      }
+
+      const navRect = navBarRef.current?.getBoundingClientRect();
+      const sampleY = navRect
+        ? navRect.top + navRect.height * 0.5
+        : 44;
+
+      const darkStages = document.querySelectorAll<HTMLElement>(
+        '[data-glass-backdrop="dark"]',
+      );
+      let isDark = false;
+      for (const stage of darkStages) {
+        const rect = stage.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0 && rect.top <= sampleY && rect.bottom >= sampleY) {
+          isDark = true;
+          break;
+        }
+      }
+      setOverDarkBackdrop(isDark);
+    };
+
+    const scheduleCheck = () => {
+      window.cancelAnimationFrame(rafId);
+      rafId = window.requestAnimationFrame(evaluateBackdrop);
+    };
+
+    evaluateBackdrop();
+    // Re-evaluate shortly after page transition settles
+    const settleTimer = window.setTimeout(evaluateBackdrop, 240);
+
+    window.addEventListener('scroll', scheduleCheck, { passive: true });
+    window.addEventListener('resize', scheduleCheck, { passive: true });
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(settleTimer);
+      window.removeEventListener('scroll', scheduleCheck);
+      window.removeEventListener('resize', scheduleCheck);
+    };
+  }, [theme, activePage]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -179,14 +222,26 @@ export function Navbar({
     onNavigate(page);
   };
 
-  const themeButton = (
+  const useDarkGlass = theme === 'dark' || (overDarkBackdrop && !mobileOpen);
+
+  const glassInkPrimary = useDarkGlass
+    ? 'text-[#F7F5F0] drop-shadow-[0_1px_10px_rgba(0,0,0,0.45)]'
+    : 'text-[#141414]';
+  const glassInkMuted = useDarkGlass
+    ? 'text-white/75 hover:text-[#F7F5F0]'
+    : 'text-[#2D2C29] hover:text-[#111111]';
+  const glassControlClass = useDarkGlass
+    ? 'border-white/20 bg-white/[0.06] hover:bg-white/[0.14] hover:border-white/35 text-[#F7F5F0]'
+    : 'border-black/15 bg-white/25 hover:bg-white/45 hover:border-black/25 text-[#141414]';
+
+  const renderThemeButton = (controlClass: string) => (
     <button
       type="button"
       onClick={onThemeChange}
       aria-label={theme === 'dark' ? 'Switch to day theme' : 'Switch to night theme'}
       title={theme === 'dark' ? 'Switch to day theme' : 'Switch to night theme'}
       aria-pressed={theme === 'light'}
-      className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-xl border border-line hover:border-line-strong px-2.5 text-primary hover:bg-control-hover transition-colors whitespace-nowrap shrink-0"
+      className={`inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-xl border px-2.5 transition-colors whitespace-nowrap shrink-0 ${controlClass}`}
     >
       {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
       <span className="text-[10px] sm:text-[11px] font-medium whitespace-nowrap">
@@ -199,16 +254,15 @@ export function Navbar({
     <>
       <header className="fixed top-0 inset-x-0 z-40 px-4 sm:px-6 lg:px-8 pt-3 sm:pt-4 pointer-events-none">
         <div
-          className={`pointer-events-auto max-w-[1280px] mx-auto flex items-center justify-between gap-2 sm:gap-4 lg:gap-8 px-3 sm:px-6 h-14 sm:h-[60px] rounded-2xl transition-all duration-200 ${
-            scrolled
-              ? 'liquid-glass-nav'
-              : 'bg-canvas/85 backdrop-blur-md border border-line'
+          ref={navBarRef}
+          className={`pointer-events-auto max-w-[1280px] mx-auto flex items-center justify-between gap-2 sm:gap-4 lg:gap-8 px-3 sm:px-6 h-14 sm:h-[60px] rounded-2xl liquid-glass-nav ${
+            useDarkGlass ? 'liquid-glass-dark' : 'liquid-glass-light'
           }`}
         >
           <button
             type="button"
             onClick={() => handleLinkClick('overview')}
-            className="inline-flex min-h-11 items-center font-display text-xs sm:text-sm font-extrabold uppercase tracking-[0.06em] text-primary hover:text-accent transition-colors whitespace-nowrap shrink-0"
+            className={`inline-flex min-h-11 items-center font-display text-xs sm:text-sm font-extrabold uppercase tracking-[0.06em] hover:text-accent transition-colors whitespace-nowrap shrink-0 ${glassInkPrimary}`}
           >
             {PROFILE.name}
           </button>
@@ -226,7 +280,7 @@ export function Navbar({
                   onClick={() => handleLinkClick(item.id)}
                   aria-current={isActive ? 'page' : undefined}
                   className={`group relative inline-flex min-h-11 items-center py-1.5 transition-colors whitespace-nowrap shrink-0 ${
-                    isActive ? 'text-primary' : 'text-muted hover:text-primary'
+                    isActive ? glassInkPrimary : glassInkMuted
                   }`}
                 >
                   <RollingText text={item.label} />
@@ -243,7 +297,7 @@ export function Navbar({
           </nav>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {themeButton}
+            {renderThemeButton(glassControlClass)}
 
             <div className="relative hidden lg:block" ref={motionSettingsRef}>
               <button
@@ -255,8 +309,8 @@ export function Navbar({
                 title="Motion preferences"
                 className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-2.5 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
                   motionPreference === 'reduce'
-                    ? 'border-accent/50 bg-accent/10 text-accent'
-                    : 'border-line hover:border-line-strong text-primary hover:bg-control-hover'
+                    ? 'border-accent/60 bg-accent/20 text-accent'
+                    : glassControlClass
                 }`}
               >
                 <Accessibility className="h-4 w-4" />
@@ -304,7 +358,7 @@ export function Navbar({
               ref={menuButtonRef}
               aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileOpen}
-              className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-xl text-primary hover:bg-control-hover transition-colors"
+              className={`lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-xl border transition-colors ${glassControlClass}`}
             >
               {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -379,7 +433,7 @@ export function Navbar({
                   <div className="text-xs font-semibold text-primary">Appearance</div>
                   <div className="text-[11px] text-muted">{theme === 'light' ? 'Day theme' : 'Night theme'}</div>
                 </div>
-                {themeButton}
+                {renderThemeButton('border-line hover:border-line-strong text-primary hover:bg-control-hover')}
               </div>
               <MotionPreferenceOptions
                 idPrefix="mobile"

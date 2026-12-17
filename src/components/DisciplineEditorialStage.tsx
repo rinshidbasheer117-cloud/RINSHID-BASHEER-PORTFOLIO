@@ -5,31 +5,13 @@ import { ParticlePosterEffect } from './ParticlePosterEffect';
 import { OrbitalFlowEffect } from './OrbitalFlowEffect';
 import { usePortfolioReducedMotion } from './MotionPrimitives';
 import { MOTION_DURATION, MOTION_EASE } from '../lib/motionTokens';
+import { SculptedCornerFillets } from './SculptedCornerFillets';
 
 interface DisciplineEditorialStageProps {
   discipline: DisciplineItem;
   naturalWidth: number;
   naturalHeight: number;
   onNavigate: (page: PageId) => void;
-}
-
-function StageConcaveFillet({
-  rotation,
-  className = '',
-}: {
-  rotation: 0 | 90 | 180 | 270;
-  className?: string;
-}) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 16 16"
-      className={`pointer-events-none absolute w-4 h-4 ${className}`}
-      style={{ transform: `rotate(${rotation}deg)` }}
-    >
-      <path d="M0 0 H16 A16 16 0 0 0 0 16 Z" fill="var(--ui-surface)" />
-    </svg>
-  );
 }
 
 /**
@@ -55,12 +37,14 @@ export function DisciplineEditorialStage({
 
   return (
     <div className="p-2.5 sm:p-3.5">
-      {/* Unified Sculpted Inner Stage */}
-      <div
-        className={`relative isolate overflow-hidden rounded-[18px] ${
-          isPureBlackStudio ? 'bg-black' : 'bg-[#0C0F14]'
-        }`}
-      >
+      {/* Unified Sculpted Inner Stage (pockets sit outside overflow-hidden to eliminate Day-theme corner seams) */}
+      <div className="relative">
+        <div
+          data-glass-backdrop="dark"
+          className={`relative isolate overflow-hidden rounded-[18px] ${
+            isPureBlackStudio ? 'bg-black' : 'bg-[#0C0F14]'
+          }`}
+        >
         {/* True Photographic Atmospheric Continuation for Scenic Photos */}
         {!isPureBlackStudio && (
           <>
@@ -195,11 +179,11 @@ export function DisciplineEditorialStage({
             </div>
           </motion.div>
         </AnimatePresence>
+        </div>
 
         {/* Sculpted Bottom-Left Outer Corner Pocket — anchored cleanly to the card's true bottom-left edge */}
-        <div className="pointer-events-auto absolute bottom-0 left-0 z-20 bg-surface rounded-tr-[18px] pr-3 pt-2.5 pb-1 pl-1">
-          <StageConcaveFillet rotation={270} className="bottom-full left-0" />
-          <StageConcaveFillet rotation={270} className="bottom-0 left-full" />
+        <div className="pointer-events-auto absolute -bottom-[2px] -left-[2px] z-20 bg-surface rounded-tr-[18px] pr-3 pt-2.5 pb-1.5 pl-1.5">
+          <SculptedCornerFillets corner="bottom-left" />
           <button
             type="button"
             onClick={() => onNavigate('work')}
@@ -215,9 +199,8 @@ export function DisciplineEditorialStage({
         </div>
 
         {/* Sculpted Bottom-Right Outer Corner Pocket — anchored cleanly to the card's true bottom-right edge */}
-        <div className="pointer-events-none absolute bottom-0 right-0 z-20 bg-surface rounded-tl-[18px] pl-3.5 pt-2.5 pb-1 pr-1.5 text-right max-w-[66%] sm:max-w-none">
-          <StageConcaveFillet rotation={180} className="bottom-full right-0" />
-          <StageConcaveFillet rotation={180} className="bottom-0 right-full" />
+        <div className="pointer-events-none absolute -bottom-[2px] -right-[2px] z-20 bg-surface rounded-tl-[18px] pl-3.5 pt-2.5 pb-1.5 pr-2 text-right max-w-[66%] sm:max-w-none">
+          <SculptedCornerFillets corner="bottom-right" />
           <div className="flex items-center justify-end gap-1.5 font-hud text-[10px] uppercase tracking-[0.08em] leading-tight">
             <span className="text-accent font-semibold">{discipline.index}</span>
             <span aria-hidden="true" className="text-faint">
