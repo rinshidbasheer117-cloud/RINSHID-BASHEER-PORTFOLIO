@@ -56,6 +56,7 @@ export interface ProjectItem {
   outcome: string;
   tools: string[];
   visualMode: ProjectVisualMode;
+  cardActionLabel?: string;
   repositoryUrl?: string;
   liveUrl?: string;
   source?: 'curated' | 'github';
@@ -68,7 +69,10 @@ export interface ProjectItem {
     width?: number;
     height?: number;
   }[];
+  screenshotGroupLabel?: string;
+  screenshotGroupAriaLabel?: string;
   artworks?: { src: string; alt: string; label: string; objectPosition?: string }[];
+  contextPhoto?: { src: string; alt: string; label: string };
   accentColor: string;
   interactiveDemo?: 'telemetry' | 'inventory';
 }
@@ -87,6 +91,7 @@ export interface GalleryItem {
   year: string;
   caption: string;
   image: string;
+  imageAlt?: string;
   aspect: 'portrait' | 'square' | 'tall';
   width: number;
   height: number;
@@ -118,6 +123,17 @@ export const ASSETS = {
   // Startup brand
   arcIndustriesLogo: '/assets/branding/arc-industries-logo.svg',
 
+  // Portfolio collaboration CTA
+  collaborationPortrait: '/assets/portfolio/collaboration-portrait.webp',
+
+  // Visual archive additions
+  visualUrbanStairRide: '/assets/portfolio/urban-stair-ride.webp',
+  visualPalmLightRide: '/assets/portfolio/palm-light-ride.webp',
+  visualAmberLensPortrait: '/assets/portfolio/amber-lens-portrait.jpg',
+  visualNavyCorridorPortrait: '/assets/portfolio/navy-corridor-portrait.webp',
+  visualBrightRoomTailoring: '/assets/portfolio/bright-room-tailoring.webp',
+  visualOrangeMtbDesert: '/assets/portfolio/orange-mtb-desert.webp',
+
   // Visual Edits & Poster Art (2)
   particleCyclist: '/assets/aistudio/file_0000000062188243a920acc6d5b52862_8996bc93.png',
   starTrailBike: '/assets/aistudio/file_0000000023a08246b2305dda9eb84320_81494fe0.png',
@@ -127,6 +143,10 @@ export const ASSETS = {
   arcBikeStudioPowerZones: '/assets/projects/arc-bike-studio-2.0-power-zones.png',
   arcBikeStudioAiOverview: '/assets/projects/arc-bike-studio-ai-overview.png',
   arcBikeStudioAiPowerZones: '/assets/projects/arc-bike-studio-ai-power-zones.png',
+  arcBikeStudioSettings: '/assets/projects/arc-bike-studio-2.0-settings.png',
+  workflowBuilderExample: '/assets/projects/workflow-builder-example-flow.png',
+  instagramJabalJais: '/assets/instagram/jabal-jais-ride.jpg',
+  instagramNewKit: '/assets/instagram/new-kit.jpg',
 } as const;
 
 export const PROFILE = {
@@ -144,7 +164,7 @@ export const PROFILE = {
 
 export const HERO_METRICS = [
   { value: '25.20° N', label: 'Based in Dubai, UAE' },
-  { value: '08', label: 'Selected Portfolio Projects' },
+  { value: '09', label: 'Selected Portfolio Projects' },
   { value: '12', label: 'Scanned Visual Frames' },
   { value: '100%', label: 'Independent & Hands-On' },
 ];
@@ -246,6 +266,8 @@ export const PROJECTS: ProjectItem[] = [
       'A cycling analysis workspace shaped around moving from route context into performance detail. The included app captures show example ride data.',
     tools: ['Ride Analysis', 'Route & Climb Views', 'Power Zones', 'AI Coaching'],
     visualMode: 'screenshot-gallery',
+    screenshotGroupLabel: 'APP UI CAPTURES',
+    screenshotGroupAriaLabel: 'ARC Bike Studio 2.0 app captures, including example ride data and privacy settings',
     screenshots: [
       {
         src: ASSETS.arcBikeStudioOverview,
@@ -261,7 +283,19 @@ export const PROJECTS: ProjectItem[] = [
         width: 1024,
         height: 720,
       },
+      {
+        src: ASSETS.arcBikeStudioSettings,
+        alt: 'ARC Bike Studio 2.0 settings screen with privacy and data controls',
+        label: 'Settings · privacy and data controls',
+        width: 1024,
+        height: 720,
+      },
     ],
+    contextPhoto: {
+      src: ASSETS.instagramJabalJais,
+      alt: 'Rinshid cycling in red-sleeved kit with a mountain ridge behind him',
+      label: 'Ride context · Jabal Jais',
+    },
     accentColor: '#B8F34A',
   },
   {
@@ -377,6 +411,11 @@ export const PROJECTS: ProjectItem[] = [
       'An interactive cycling telemetry prototype; its metrics and card preview are clearly labeled as illustrative mockup data.',
     tools: ['React', 'TypeScript', 'HTML5 Canvas', 'Motion Springs', 'Tabular UI'],
     visualMode: 'telemetry-mockup',
+    contextPhoto: {
+      src: ASSETS.instagramNewKit,
+      alt: 'Rinshid wearing a black helmet and orange cycling jersey on a road',
+      label: 'Rider context · New kit',
+    },
     accentColor: '#FF350D',
     interactiveDemo: 'telemetry',
   },
@@ -437,8 +476,42 @@ export const PROJECTS: ProjectItem[] = [
   },
 ];
 
+export const WORKFLOW_BUILDER_PROJECT: ProjectItem = {
+  id: 'workflow-builder',
+  index: '03',
+  title: 'Workflow Builder',
+  subtitle: 'Visual canvas · example workflow',
+  category: 'Kinetic Interfaces',
+  year: '2026',
+  role: 'Workflow Builder Concept',
+  summary:
+    'A workflow-builder concept with a visual canvas for arranging webhook triggers, sentiment analysis, branches, and actions. The displayed flow is an example.',
+  challenge:
+    'Present a sample workflow canvas with its branches and next steps visible together.',
+  craft:
+    'This example image shows webhook intake, sentiment analysis, conditional branches, and downstream actions.',
+  outcome:
+    'A workflow-builder concept shown with a sanitized example-flow capture.',
+  tools: ['Visual Canvas', 'Example Flow'],
+  visualMode: 'screenshot-gallery',
+  cardActionLabel: 'View Example Flow',
+  screenshotGroupLabel: 'CONCEPT UI · EXAMPLE FLOW',
+  screenshotGroupAriaLabel: 'Workflow Builder concept screenshot showing an example flow',
+  screenshots: [
+    {
+      src: ASSETS.workflowBuilderExample,
+      alt: 'Workflow Builder concept canvas showing example webhook, sentiment, branch, Slack, database, and email steps',
+      label: 'Example flow',
+      width: 1242,
+      height: 1080,
+    },
+  ],
+  source: 'curated',
+  accentColor: '#A855F7',
+};
+
 export const GALLERY_ITEMS: GalleryItem[] = [
-  // Cycling Scenes (5)
+  // Cycling Scenes (9)
   {
     id: 'g-studio-beam',
     title: 'Diagonal Light Study',
@@ -509,8 +582,69 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     cutout: 'bottom-left',
     objectPosition: 'center center',
   },
+  {
+    id: 'g-jabal-jais-mist',
+    title: 'Jabal Jais, in the Mist',
+    series: 'Cycling Scenes',
+    location: 'Jabal Jais, UAE',
+    year: '2026',
+    caption: 'A mist-softened climb with orange sleeves and blue mirrored lenses.',
+    image: ASSETS.instagramJabalJais,
+    imageAlt: 'Road cyclist in orange sleeves and blue mirrored sunglasses on a misty mountain road',
+    aspect: 'square',
+    width: 640,
+    height: 640,
+    cutout: 'top-left',
+    objectPosition: 'center center',
+  },
 
-  // Studio & Lifestyle Portraits (5)
+  {
+    id: 'g-concrete-stair-ride',
+    title: 'Concrete Stair Ride',
+    series: 'Cycling Scenes',
+    location: 'Urban scene',
+    year: '—',
+    caption: 'A rider in a black helmet and red-sleeved kit on a mountain bike beside concrete stairs.',
+    image: ASSETS.visualUrbanStairRide,
+    imageAlt: 'Cyclist wearing a black helmet and red-sleeved kit riding a mountain bike beside concrete steps.',
+    aspect: 'portrait',
+    width: 1365,
+    height: 1706,
+    cutout: 'top-left',
+    objectPosition: 'center center',
+  },
+  {
+    id: 'g-palm-light-ride',
+    title: 'Palm-Light Ride',
+    series: 'Cycling Scenes',
+    location: 'Ride POV',
+    year: '—',
+    caption: 'A close first-person cycling view framed by palms, greenery, and warm daylight.',
+    image: ASSETS.visualPalmLightRide,
+    imageAlt: 'Cyclist taking a close ride selfie with palm trees and greenery beside the road.',
+    aspect: 'portrait',
+    width: 1440,
+    height: 1800,
+    cutout: 'bottom-left',
+    objectPosition: 'center center',
+  },
+  {
+    id: 'g-orange-mtb-desert',
+    title: 'Orange Rider, Pale Sky',
+    series: 'Cycling Scenes',
+    location: 'Desert scene',
+    year: '—',
+    caption: 'A rider on an orange mountain bike against an open pale sky and bright desert ground.',
+    image: ASSETS.visualOrangeMtbDesert,
+    imageAlt: 'Cyclist riding an orange mountain bike across bright desert ground beneath a pale sky, with a signature near the lower right.',
+    aspect: 'portrait',
+    width: 1440,
+    height: 1800,
+    cutout: 'top-right',
+    objectPosition: 'center center',
+  },
+
+  // Studio & Lifestyle Portraits (9)
   {
     id: 'g-gold-rim',
     title: 'Golden Rim Portrait',
@@ -579,6 +713,67 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     width: 1122,
     height: 1122,
     cutout: 'bottom-right',
+    objectPosition: 'center center',
+  },
+  {
+    id: 'g-new-kit',
+    title: 'New Kit',
+    series: 'Portraits',
+    location: 'Dubai, UAE',
+    year: '2026',
+    caption: 'An orange-and-black kit portrait captured roadside in Dubai.',
+    image: ASSETS.instagramNewKit,
+    imageAlt: 'Cyclist wearing a black helmet and orange cycling jersey beside a road',
+    aspect: 'square',
+    width: 640,
+    height: 640,
+    cutout: 'top-right',
+    objectPosition: 'center center',
+  },
+
+  {
+    id: 'g-amber-lens-portrait',
+    title: 'Amber Lens Portrait',
+    series: 'Portraits',
+    location: 'Indoor portrait',
+    year: '—',
+    caption: 'Seated portrait in black clothing with amber mirrored glasses in a warm interior.',
+    image: ASSETS.visualAmberLensPortrait,
+    imageAlt: 'Seated person in black clothing wearing amber mirrored glasses in a warmly lit interior.',
+    aspect: 'portrait',
+    width: 1440,
+    height: 1800,
+    cutout: 'top-left',
+    objectPosition: 'center center',
+  },
+  {
+    id: 'g-navy-corridor-portrait',
+    title: 'Navy Suit Portrait',
+    series: 'Portraits',
+    location: 'Indoor portrait',
+    year: '—',
+    caption: 'Full-length mirror portrait in a navy suit and white shirt against a bright indoor backdrop.',
+    image: ASSETS.visualNavyCorridorPortrait,
+    imageAlt: 'Full-length mirror portrait of a person in a navy suit and white shirt indoors.',
+    aspect: 'portrait',
+    width: 1440,
+    height: 1800,
+    cutout: 'top-right',
+    objectPosition: 'center center',
+  },
+  {
+    id: 'g-bright-room-tailoring',
+    title: 'Light-Room Tailoring',
+    series: 'Portraits',
+    location: 'Bright interior',
+    year: '—',
+    caption: 'Full-length portrait in a navy blazer and gray trousers against a bright neutral interior.',
+    image: ASSETS.visualBrightRoomTailoring,
+    imageAlt: 'Person wearing a navy blazer and gray trousers standing in a bright interior.',
+    aspect: 'portrait',
+    width: 1440,
+    height: 1800,
+    cutout: 'top-left',
     objectPosition: 'center center',
   },
 

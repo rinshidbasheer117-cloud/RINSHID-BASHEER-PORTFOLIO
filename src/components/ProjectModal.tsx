@@ -252,11 +252,22 @@ export function ProjectModal({
                 ) : project.interactiveDemo === 'inventory' ? (
                   <InventoryPreview />
                 ) : project.visualMode === 'screenshot-gallery' ? (
-                  <div role="group" aria-label={`${project.title} app captures with example ride data`} className="space-y-3">
+                  <div
+                    role="group"
+                    aria-label={
+                      project.screenshotGroupAriaLabel ??
+                      `${project.title} app captures with example ride data`
+                    }
+                    className="space-y-3"
+                  >
                     <div className="text-[10px] font-mono tracking-[0.12em] text-accent-soft">
-                      APP CAPTURES · EXAMPLE RIDE DATA
+                      {project.screenshotGroupLabel ?? 'APP CAPTURES · EXAMPLE RIDE DATA'}
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+                    <div
+                      className={`grid grid-cols-1 ${
+                        project.screenshots?.length === 1 ? '' : 'sm:grid-cols-2'
+                      } gap-4 items-start`}
+                    >
                       {(project.screenshots ?? []).map((screen) => {
                         const w = screen.width ?? 1020;
                         const h = screen.height ?? 680;
@@ -264,7 +275,7 @@ export function ProjectModal({
                           <figure key={screen.src} className="rounded-xl overflow-hidden bg-inset border border-line">
                             <div
                               style={{ aspectRatio: `${w} / ${h}` }}
-                              className="w-full max-h-[420px] overflow-hidden flex items-center justify-center bg-[#0D0D0D]"
+                              className="w-full overflow-hidden flex items-center justify-center bg-[#0D0D0D]"
                             >
                               <ResilientImage
                                 src={screen.src}

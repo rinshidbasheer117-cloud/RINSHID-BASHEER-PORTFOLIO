@@ -333,18 +333,27 @@ function ScreenshotGalleryMockup({
   return (
     <div
       role="group"
-      aria-label={`${project.title} app screenshots, example ride data`}
+      aria-label={
+        project.screenshotGroupAriaLabel ??
+        `${project.title} app screenshots, example ride data`
+      }
       className={`relative w-full ${
         compact ? 'min-h-[260px] sm:min-h-[288px]' : 'min-h-[288px] sm:min-h-[320px]'
       } bg-[#090909] overflow-hidden p-3 sm:p-4 flex flex-col justify-between gap-3 border-b border-white/[0.08]`}
     >
       <div className="flex items-center justify-between gap-3 px-1 text-[10px] sm:text-[11px] font-mono text-[#9A9A95]">
         <span className="truncate tracking-wider text-[#D5D5D0]">{label}</span>
-        <span className="text-[#FF8A6E] shrink-0">APP CAPTURES · EXAMPLE DATA</span>
+        <span className="text-[#FF8A6E] shrink-0">
+          {project.screenshotGroupLabel ?? 'APP CAPTURES · EXAMPLE DATA'}
+        </span>
       </div>
 
-      {bothLandscape ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-center my-auto">
+      {screenshots.length === 1 || bothLandscape ? (
+        <div
+          className={`grid ${
+            screenshots.length === 1 ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2'
+          } gap-2.5 items-center my-auto`}
+        >
           {screenshots.map((screen) => {
             const w = screen.width ?? 1020;
             const h = screen.height ?? 680;

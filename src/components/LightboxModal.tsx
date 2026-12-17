@@ -192,7 +192,7 @@ export function LightboxModal({
                 <div className="relative inline-flex items-center justify-center max-h-[calc(100dvh-168px)] sm:max-h-[72dvh] max-w-full overflow-hidden rounded-xl border border-line shadow-2xl">
                   <ResilientImage
                     src={current.image}
-                    alt={current.title}
+                    alt={current.imageAlt ?? current.title}
                     loading="eager"
                     className="max-h-[calc(100dvh-168px)] sm:max-h-[72dvh] max-w-full w-auto h-auto object-contain block"
                   />

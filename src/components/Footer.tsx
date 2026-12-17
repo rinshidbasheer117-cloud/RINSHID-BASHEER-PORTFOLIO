@@ -42,7 +42,7 @@ export function Footer({ onNavigate, showCta = true }: FooterProps) {
 
   return (
     <footer className="relative overflow-hidden border-t border-line bg-surface-deep">
-      {/* Unified Full-Width Collaboration Card — integrated copy + Dawn Fog Track photo inside sculpted bezel */}
+      {/* Unified Full-Width Collaboration Card — integrated copy + group portrait inside sculpted bezel */}
       {showCta && (
         <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
           <div className="rounded-[24px] bg-surface border border-line p-2 sm:p-2.5">
@@ -51,9 +51,9 @@ export function Footer({ onNavigate, showCta = true }: FooterProps) {
                 data-glass-backdrop="dark"
                 className="relative isolate overflow-hidden rounded-[18px] bg-[#131820]"
               >
-                {/* True Photographic Morning Fog Continuation from desertMistWalk */}
+                {/* Softened duplicate of the collaboration portrait */}
                 <img
-                  src={ASSETS.desertMistWalk}
+                  src={ASSETS.collaborationPortrait}
                   alt=""
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center scale-125 blur-[48px] saturate-115 opacity-90 select-none"
@@ -100,15 +100,15 @@ export function Footer({ onNavigate, showCta = true }: FooterProps) {
                     </div>
                   </div>
 
-                  {/* Full-Width Untouched Dawn Fog Track Portrait (1440×1800) */}
+                  {/* Full-height group portrait, preserving the supplied image ratio (1664×2496) */}
                   <div className="md:col-span-5 relative flex items-end justify-center overflow-hidden">
                     <div
-                      style={{ aspectRatio: '1440 / 1800' }}
+                      style={{ aspectRatio: '1664 / 2496' }}
                       className="relative w-full overflow-hidden"
                     >
                       <img
-                        src={ASSETS.desertMistWalk}
-                        alt="Rinshid walking road bicycle along fog-covered cycling track in the UAE"
+                        src={ASSETS.collaborationPortrait}
+                        alt="Group portrait of five people standing in a bronze-lit elevator"
                         loading="lazy"
                         className="discipline-blend-photo block w-full h-full object-cover object-center select-none"
                       />
@@ -133,10 +133,10 @@ export function Footer({ onNavigate, showCta = true }: FooterProps) {
               <div className="pointer-events-none absolute -bottom-[2px] -right-[2px] z-20 bg-surface rounded-tl-[18px] pl-3.5 pt-2.5 pb-1.5 pr-2 text-right">
                 <SculptedCornerFillets corner="bottom-right" />
                 <div className="font-hud text-[10px] font-semibold uppercase tracking-[0.08em] text-accent leading-tight">
-                  UAE Desert
+                  Collaboration
                 </div>
                 <div className="font-subdisplay text-base sm:text-xl font-bold tracking-[-0.01em] leading-[1.06] text-primary">
-                  Dawn Fog Track
+                  Build together
                 </div>
               </div>
             </div>

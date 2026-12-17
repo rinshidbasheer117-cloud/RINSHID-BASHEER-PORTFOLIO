@@ -174,7 +174,7 @@ export function VisualsPage() {
               <SculptedPhotoCard
                 key={item.id}
                 src={item.image}
-                alt={item.title}
+                alt={item.imageAlt ?? item.title}
                 title={item.title}
                 kicker={item.series}
                 meta={item.location}
@@ -184,7 +184,9 @@ export function VisualsPage() {
                 naturalHeight={item.height}
                 objectPosition={item.objectPosition}
                 delay={Math.min(index * MOTION_STAGGER.tight, 0.24)}
-                ariaLabel={`Open ${item.title} in fullscreen`}
+                ariaLabel={`Open ${item.title} in fullscreen. ${
+                  item.imageAlt ?? item.caption
+                }`}
                 onClick={(event) => {
                   event.currentTarget.focus();
                   setLightboxIdx(index);

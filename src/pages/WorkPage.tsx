@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { PROJECTS, type ProjectCategory, type ProjectItem } from '../data/portfolio';
 import { formatShortDate } from '../lib/githubProjects';
 import { ProjectCardVisual } from '../components/ProjectCardVisual';
+import { ProjectContextStrip } from '../components/ProjectContextStrip';
 import {
   InteractiveCard,
   MaskReveal,
@@ -167,7 +168,8 @@ export function WorkPage({
         <AnimatePresence mode="popLayout">
           {filtered.map((project, idx) => {
             const isFullWidthShowcase =
-              project.visualMode === 'visual-art-diptych';
+              project.visualMode === 'visual-art-diptych' ||
+              project.id === 'workflow-builder';
             const isInventoryCard = project.visualMode === 'inventory-mockup';
 
             return (
@@ -194,7 +196,11 @@ export function WorkPage({
                 role="button"
                 tabIndex={0}
                 ariaHasPopup="dialog"
-                ariaLabel={`Open ${project.title} project details`}
+                ariaLabel={`Open ${project.title} project details${
+                  project.contextPhoto
+                    ? `; context photo: ${project.contextPhoto.alt}`
+                    : ''
+                }`}
                 className={`group rounded-2xl overflow-hidden bg-surface border border-line hover:border-line-strong transition-colors cursor-pointer ${
                   isFullWidthShowcase
                     ? 'md:col-span-2 lg:col-span-12 grid grid-cols-1 lg:grid-cols-12'
@@ -203,6 +209,9 @@ export function WorkPage({
               >
                 <div className={isFullWidthShowcase ? 'lg:col-span-7' : ''}>
                   <ProjectCardVisual project={project} />
+                  {project.contextPhoto && (
+                    <ProjectContextStrip photo={project.contextPhoto} />
+                  )}
                 </div>
 
                 <div
@@ -249,7 +258,7 @@ export function WorkPage({
                       <RollingText
                         className="text-primary"
                         text={
-                          project.interactiveDemo
+                          project.cardActionLabel ?? (project.interactiveDemo
                             ? 'Launch Interactive Preview'
                             : project.visualMode === 'screenshot-gallery'
                             ? 'View App Screenshots'
@@ -259,7 +268,7 @@ export function WorkPage({
                             ? project.liveUrl
                               ? 'Inspect Build & Live Link'
                               : 'Inspect Repository'
-                            : 'Open Project Details'
+                            : 'Open Project Details')
                         }
                       />
                       <ArrowUpRight className="w-4 h-4 text-accent transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" />

@@ -1,11 +1,15 @@
-import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import {
   AnimatePresence,
   LayoutGroup,
   motion,
   MotionConfig,
 } from 'motion/react';
-import type { PageId, ProjectItem } from './data/portfolio';
+import {
+  WORKFLOW_BUILDER_PROJECT,
+  type PageId,
+  type ProjectItem,
+} from './data/portfolio';
 import { usePortfolioProjects } from './hooks/usePortfolioProjects';
 import {
   getNavigationDirection,
@@ -91,9 +95,26 @@ function PortfolioShell({
   const { scrollToTop } = useSmoothScroll();
   const { projects, lastScannedAt, isScanning, scanNow } = usePortfolioProjects();
 
+  const workProjects = useMemo(() => {
+    const curatedProjects = projects.filter((item) => item.source !== 'github');
+    const githubProjects = projects.filter((item) => item.source === 'github');
+    const insertAt = Math.min(2, curatedProjects.length);
+    const orderedProjects = [
+      ...curatedProjects.slice(0, insertAt),
+      WORKFLOW_BUILDER_PROJECT,
+      ...curatedProjects.slice(insertAt),
+      ...githubProjects,
+    ];
+
+    return orderedProjects.map((item, index) => ({
+      ...item,
+      index: String(index + 1).padStart(2, '0'),
+    }));
+  }, [projects]);
+  const modalProjects = activePage === 'work' ? workProjects : projects;
   const selectedProject =
     selectedProjectId
-      ? projects.find((project) => project.id === selectedProjectId) ?? null
+      ? modalProjects.find((project) => project.id === selectedProjectId) ?? null
       : null;
 
   const handleSelectProject = useCallback((project: ProjectItem | null) => {
@@ -220,7 +241,7 @@ function PortfolioShell({
               )}
               {activePage === 'work' && (
                 <WorkPage
-                  projects={projects}
+                  projects={workProjects}
                   lastScannedAt={lastScannedAt}
                   isScanning={isScanning}
                   onScanNow={scanNow}
@@ -238,7 +259,7 @@ function PortfolioShell({
 
         <ProjectModal
           project={selectedProject}
-          projects={projects}
+          projects={modalProjects}
           onClose={() => setSelectedProjectId(null)}
           onSelectProject={handleSelectProject}
         />
