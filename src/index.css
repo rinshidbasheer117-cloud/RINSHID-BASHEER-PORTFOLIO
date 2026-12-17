@@ -4,8 +4,9 @@
 @theme {
   --font-display: "Orbitron", system-ui, sans-serif;
   --font-subdisplay: "Barlow Condensed", system-ui, sans-serif;
+  --font-hud: "Chakra Petch", "JetBrains Mono", ui-monospace, monospace;
   --font-sans: "DM Sans", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-mono: "Chakra Petch", "JetBrains Mono", ui-monospace, monospace;
 }
 
 @theme inline {
@@ -122,6 +123,10 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  html.lenis-smooth {
+    scroll-behavior: auto;
+  }
+
   body {
     background-color: var(--ui-canvas);
     color: var(--ui-primary);
@@ -171,6 +176,64 @@
     inset 0 -1px 0 rgba(127, 127, 127, 0.04),
     0 12px 36px -10px var(--ui-nav-shadow);
   border: 1px solid var(--ui-nav-border);
+}
+
+/* Full-frame Hero spotlight mask: dissolves outer shadow bands on left, right, and top
+   into the unified #090807 studio background while keeping Rinshid & both wheels 100% crisp. */
+.hero-spotlight-photo {
+  -webkit-mask-image:
+    radial-gradient(
+      ellipse 78% 82% at 50% 60%,
+      #000 58%,
+      rgba(0, 0, 0, 0.84) 72%,
+      rgba(0, 0, 0, 0.36) 86%,
+      transparent 100%
+    ),
+    linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.5) 11%, #000 24%, #000 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(
+      ellipse 78% 82% at 50% 60%,
+      #000 58%,
+      rgba(0, 0, 0, 0.84) 72%,
+      rgba(0, 0, 0, 0.36) 86%,
+      transparent 100%
+    ),
+    linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.5) 11%, #000 24%, #000 100%);
+  mask-composite: intersect;
+}
+
+/* Seamless photographic blend for Discipline & Collaboration stages (top on mobile, left on tablet/desktop) */
+.discipline-blend-photo {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.35) 5%,
+    #000 13%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.35) 5%,
+    #000 13%
+  );
+}
+
+@media (min-width: 768px) {
+  .discipline-blend-photo {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(0, 0, 0, 0.38) 5%,
+      #000 14%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(0, 0, 0, 0.38) 5%,
+      #000 14%
+    );
+  }
 }
 
 @keyframes marquee-scroll {

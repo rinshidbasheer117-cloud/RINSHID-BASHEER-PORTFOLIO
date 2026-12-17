@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { X, ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ASSETS, PROJECTS, type ProjectItem } from '../data/portfolio';
+import { formatShortDate } from '../lib/githubProjects';
 import { MOTION_DURATION, MOTION_EASE } from '../lib/motionTokens';
 import { ResilientImage } from './ResilientImage';
 import { usePortfolioReducedMotion } from './MotionPrimitives';
@@ -13,12 +14,14 @@ import { OrbitalFlowEffect } from './OrbitalFlowEffect';
 
 interface ProjectModalProps {
   project: ProjectItem | null;
+  projects?: ProjectItem[];
   onClose: () => void;
   onSelectProject: (project: ProjectItem) => void;
 }
 
 export function ProjectModal({
   project,
+  projects = PROJECTS,
   onClose,
   onSelectProject,
 }: ProjectModalProps) {
@@ -83,13 +86,16 @@ export function ProjectModal({
     };
   }, [isOpen]);
 
-  const currentIdx = project ? PROJECTS.findIndex((p) => p.id === project.id) : -1;
+  const currentIdx = project ? projects.findIndex((p) => p.id === project.id) : -1;
   const prevProject =
     currentIdx >= 0
-      ? PROJECTS[(currentIdx - 1 + PROJECTS.length) % PROJECTS.length]
+      ? projects[(currentIdx - 1 + projects.length) % projects.length]
       : null;
   const nextProject =
-    currentIdx >= 0 ? PROJECTS[(currentIdx + 1) % PROJECTS.length] : null;
+    currentIdx >= 0 ? projects[(currentIdx + 1) % projects.length] : null;
+  const updatedDateLabel = formatShortDate(
+    project?.githubMeta?.pushedAt ?? project?.githubMeta?.updatedAt,
+  );
 
   return (
     <AnimatePresence>
@@ -129,6 +135,7 @@ export function ProjectModal({
             aria-modal="true"
             aria-labelledby="project-modal-title"
             tabIndex={-1}
+            data-lenis-prevent
             className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto bg-surface border border-line rounded-t-3xl sm:rounded-2xl shadow-2xl"
           >
             {/* Top Sticky Modal Header */}
@@ -141,6 +148,14 @@ export function ProjectModal({
                   <>
                     <span aria-hidden="true">·</span>
                     <span className="font-mono tabular-nums">{project.year}</span>
+                  </>
+                )}
+                {updatedDateLabel && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-mono tabular-nums hidden sm:inline">
+                      Updated {updatedDateLabel}
+                    </span>
                   </>
                 )}
               </div>
@@ -204,16 +219,31 @@ export function ProjectModal({
                   </div>
                 </div>
 
-                {project.repositoryUrl && (
-                  <a
-                    href={project.repositoryUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex min-h-11 items-center gap-2 px-1 text-xs font-medium text-secondary hover:text-accent-soft transition-colors"
-                  >
-                    <span>View public source repository</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </a>
+                {(project.repositoryUrl || project.liveUrl) && (
+                  <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+                    {project.repositoryUrl && (
+                      <a
+                        href={project.repositoryUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex min-h-11 items-center gap-2 px-1 text-xs font-medium text-secondary hover:text-accent-soft transition-colors whitespace-nowrap"
+                      >
+                        <span>View public source repository</span>
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      </a>
+                    )}
+                    {project.liveUrl && (
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex min-h-11 items-center gap-2 px-1 text-xs font-medium text-accent hover:text-primary transition-colors whitespace-nowrap"
+                      >
+                        <span>Open live deployment</span>
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      </a>
+                    )}
+                  </div>
                 )}
 
                 {/* Interactive demo, authentic app captures, labeled mockup, or artwork */}
@@ -226,52 +256,70 @@ export function ProjectModal({
                     <div className="text-[10px] font-mono tracking-[0.12em] text-accent-soft">
                       APP CAPTURES · EXAMPLE RIDE DATA
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      {(project.screenshots ?? []).map((screen) => (
-                        <figure key={screen.src} className="rounded-xl overflow-hidden bg-inset border border-line">
-                          <div className="h-[300px] sm:h-[380px] overflow-hidden flex items-center justify-center">
-                            <ResilientImage
-                              src={screen.src}
-                              alt={screen.alt}
-                              className="w-full h-full object-contain"
-                              objectPosition={screen.objectPosition ?? 'center center'}
-                              loading="eager"
-                            />
-                          </div>
-                          <figcaption className="px-4 py-3 text-xs text-secondary border-t border-line">
-                            {screen.label}
-                          </figcaption>
-                        </figure>
-                      ))}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+                      {(project.screenshots ?? []).map((screen) => {
+                        const w = screen.width ?? 1020;
+                        const h = screen.height ?? 680;
+                        return (
+                          <figure key={screen.src} className="rounded-xl overflow-hidden bg-inset border border-line">
+                            <div
+                              style={{ aspectRatio: `${w} / ${h}` }}
+                              className="w-full max-h-[420px] overflow-hidden flex items-center justify-center bg-[#0D0D0D]"
+                            >
+                              <ResilientImage
+                                src={screen.src}
+                                alt={screen.alt}
+                                className="w-full h-full object-contain"
+                                objectPosition={screen.objectPosition ?? 'center center'}
+                                loading="eager"
+                              />
+                            </div>
+                            <figcaption className="px-4 py-3 text-xs text-secondary border-t border-line">
+                              {screen.label}
+                            </figcaption>
+                          </figure>
+                        );
+                      })}
                     </div>
                   </div>
                 ) : project.visualMode === 'visual-art-diptych' ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {(project.artworks ?? []).map((art) => (
-                      <figure
-                        key={art.src}
-                        className="rounded-xl overflow-hidden bg-canvas border border-line"
-                      >
-                        <div className="relative aspect-[4/5] overflow-hidden bg-inset">
-                          <ResilientImage
-                            src={art.src}
-                            alt={art.alt}
-                            className="w-full h-full object-cover"
-                            objectPosition={art.objectPosition ?? 'center center'}
-                            loading="eager"
-                          />
-                          {art.src === ASSETS.particleCyclist && (
-                            <ParticlePosterEffect density="normal" />
-                          )}
-                          {art.src === ASSETS.starTrailBike && (
-                            <OrbitalFlowEffect density="normal" />
-                          )}
-                        </div>
-                        <figcaption className="px-4 py-3 text-xs text-secondary border-t border-line">
-                          {art.label}
-                        </figcaption>
-                      </figure>
-                    ))}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+                    {(project.artworks ?? []).map((art) => {
+                      const naturalAspect =
+                        art.src === ASSETS.particleCyclist
+                          ? '1024 / 1536'
+                          : art.src === ASSETS.starTrailBike
+                          ? '1122 / 1402'
+                          : '4 / 5';
+                      return (
+                        <figure
+                          key={art.src}
+                          className="rounded-xl overflow-hidden bg-canvas border border-line"
+                        >
+                          <div
+                            style={{ aspectRatio: naturalAspect }}
+                            className="relative w-full overflow-hidden bg-inset"
+                          >
+                            <ResilientImage
+                              src={art.src}
+                              alt={art.alt}
+                              className="w-full h-full object-cover"
+                              objectPosition={art.objectPosition ?? 'center center'}
+                              loading="eager"
+                            />
+                            {art.src === ASSETS.particleCyclist && (
+                              <ParticlePosterEffect density="normal" />
+                            )}
+                            {art.src === ASSETS.starTrailBike && (
+                              <OrbitalFlowEffect density="normal" />
+                            )}
+                          </div>
+                          <figcaption className="px-4 py-3 text-xs text-secondary border-t border-line">
+                            {art.label}
+                          </figcaption>
+                        </figure>
+                      );
+                    })}
                   </div>
                 ) : (
                   <ProjectCardVisual project={project} />

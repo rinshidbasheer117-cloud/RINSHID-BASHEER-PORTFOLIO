@@ -6,6 +6,7 @@ import {
   MotionConfig,
 } from 'motion/react';
 import type { PageId, ProjectItem } from './data/portfolio';
+import { usePortfolioProjects } from './hooks/usePortfolioProjects';
 import {
   getNavigationDirection,
   MOTION_DURATION,
@@ -24,6 +25,10 @@ import {
   MotionPreferenceProvider,
   ScrollProgressRail,
 } from './components/MotionPrimitives';
+import {
+  SmoothScrollProvider,
+  useSmoothScroll,
+} from './components/SmoothScrollProvider';
 
 type Theme = 'dark' | 'light';
 type MotionPreference = 'system' | 'reduce';
@@ -45,26 +50,24 @@ function getPageFromHash(): PageId {
 const pageVariants = {
   initial: (dir: 1 | -1) => ({
     opacity: 0,
-    x: dir * 24,
-    y: 14,
-    scale: 0.992,
-    clipPath: 'inset(0% 0% 5% 0% round 18px)',
+    x: dir * 18,
+    y: 12,
+    scale: 0.994,
   }),
   animate: {
     opacity: 1,
     x: 0,
     y: 0,
     scale: 1,
-    clipPath: 'inset(0% 0% 0% 0% round 0px)',
     transition: {
-      duration: MOTION_DURATION.xl,
+      duration: MOTION_DURATION.lg,
       ease: MOTION_EASE.expoOut,
     },
   },
   exit: (dir: 1 | -1) => ({
     opacity: 0,
-    x: dir * -14,
-    y: -5,
+    x: dir * -12,
+    y: -6,
     scale: 0.996,
     transition: {
       duration: MOTION_DURATION.md,
@@ -80,11 +83,22 @@ function PortfolioShell({
 }: PortfolioShellProps) {
   const [activePage, setActivePage] = useState<PageId>(getPageFromHash);
   const [navDirection, setNavDirection] = useState<1 | -1>(1);
-  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [transitionKey, setTransitionKey] = useState(0);
   const [theme, setTheme] = useState<Theme>('dark');
   const reducedMotion = motionPreference === 'reduce' || systemReducedMotion;
   const [isLoading, setIsLoading] = useState(true);
+  const { scrollToTop } = useSmoothScroll();
+  const { projects, lastScannedAt, isScanning, scanNow } = usePortfolioProjects();
+
+  const selectedProject =
+    selectedProjectId
+      ? projects.find((project) => project.id === selectedProjectId) ?? null
+      : null;
+
+  const handleSelectProject = useCallback((project: ProjectItem | null) => {
+    setSelectedProjectId(project ? project.id : null);
+  }, []);
 
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -108,7 +122,7 @@ function PortfolioShell({
   const navigate = useCallback((nextPage: PageId) => {
     setActivePage((prevPage) => {
       if (prevPage === nextPage) {
-        window.scrollTo({ top: 0, behavior: reducedMotion ? 'instant' : 'smooth' });
+        scrollToTop(reducedMotion);
         return prevPage;
       }
       setNavDirection(getNavigationDirection(prevPage, nextPage));
@@ -116,10 +130,10 @@ function PortfolioShell({
         window.history.pushState(null, '', `#${nextPage}`);
       }
       setTransitionKey((k) => k + 1);
-      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+      scrollToTop(true);
       return nextPage;
     });
-  }, [reducedMotion]);
+  }, [reducedMotion, scrollToTop]);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -129,11 +143,11 @@ function PortfolioShell({
         return target;
       });
       setTransitionKey((k) => k + 1);
-      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+      scrollToTop(true);
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
-  }, []);
+  }, [scrollToTop]);
 
   return (
     <LayoutGroup id="portfolio-shell">
@@ -199,12 +213,19 @@ function PortfolioShell({
             >
               {activePage === 'overview' && (
                 <OverviewPage
+                  projects={projects}
                   onNavigate={navigate}
-                  onSelectProject={setSelectedProject}
+                  onSelectProject={handleSelectProject}
                 />
               )}
               {activePage === 'work' && (
-                <WorkPage onSelectProject={setSelectedProject} />
+                <WorkPage
+                  projects={projects}
+                  lastScannedAt={lastScannedAt}
+                  isScanning={isScanning}
+                  onScanNow={scanNow}
+                  onSelectProject={handleSelectProject}
+                />
               )}
               {activePage === 'visuals' && <VisualsPage />}
               {activePage === 'about' && <AboutPage onNavigate={navigate} />}
@@ -217,8 +238,9 @@ function PortfolioShell({
 
         <ProjectModal
           project={selectedProject}
-          onClose={() => setSelectedProject(null)}
-          onSelectProject={setSelectedProject}
+          projects={projects}
+          onClose={() => setSelectedProjectId(null)}
+          onSelectProject={handleSelectProject}
         />
       </div>
     </LayoutGroup>
@@ -243,11 +265,13 @@ export default function App() {
   return (
     <MotionPreferenceProvider reducedMotion={shouldReduceMotion}>
       <MotionConfig reducedMotion={shouldReduceMotion ? 'always' : 'never'}>
-        <PortfolioShell
-          motionPreference={motionPreference}
-          systemReducedMotion={systemReducedMotion}
-          onMotionPreferenceChange={setMotionPreference}
-        />
+        <SmoothScrollProvider reducedMotion={shouldReduceMotion}>
+          <PortfolioShell
+            motionPreference={motionPreference}
+            systemReducedMotion={systemReducedMotion}
+            onMotionPreferenceChange={setMotionPreference}
+          />
+        </SmoothScrollProvider>
       </MotionConfig>
     </MotionPreferenceProvider>
   );

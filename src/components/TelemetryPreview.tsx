@@ -131,29 +131,35 @@ export function TelemetryPreview() {
         <div className="absolute inset-0 bg-gradient-to-t from-[#0C0C0C] via-[#0C0C0C]/35 to-transparent" />
 
         <div className="relative z-10 h-full flex flex-col justify-between p-5">
-          <div className="flex items-center justify-between text-xs font-mono text-[#D0D0CB]">
+          <div className="flex items-center justify-between text-xs font-hud uppercase tracking-[0.08em] text-[#D0D0CB]">
             <span>25.2048° N · 55.2708° E</span>
             <span>{motionStatus}</span>
           </div>
 
           <div className="grid grid-cols-3 gap-4 border-t border-white/10 pt-4">
             <div>
-              <div className="font-mono text-2xl sm:text-3xl font-semibold text-white tabular-nums">
+              <div className="font-hud text-2xl sm:text-3xl font-bold tracking-[0.04em] text-white tabular-nums">
                 {speed.toFixed(1)}
               </div>
-              <div className="text-xs text-[#9A9A95] mt-0.5">km/h speed</div>
+              <div className="font-hud text-[11px] uppercase tracking-[0.08em] text-[#9A9A95] mt-0.5">
+                KM/H SPEED
+              </div>
             </div>
             <div>
-              <div className="font-mono text-2xl sm:text-3xl font-semibold text-white tabular-nums">
+              <div className="font-hud text-2xl sm:text-3xl font-bold tracking-[0.04em] text-white tabular-nums">
                 {cadence}
               </div>
-              <div className="text-xs text-[#9A9A95] mt-0.5">rpm cadence</div>
+              <div className="font-hud text-[11px] uppercase tracking-[0.08em] text-[#9A9A95] mt-0.5">
+                RPM CADENCE
+              </div>
             </div>
             <div>
-              <div className="font-mono text-2xl sm:text-3xl font-semibold text-[#FF350D] tabular-nums">
+              <div className="font-hud text-2xl sm:text-3xl font-bold tracking-[0.04em] text-[#FF350D] tabular-nums">
                 {power}
               </div>
-              <div className="text-xs text-[#9A9A95] mt-0.5">watts output</div>
+              <div className="font-hud text-[11px] uppercase tracking-[0.08em] text-[#9A9A95] mt-0.5">
+                WATTS OUTPUT
+              </div>
             </div>
           </div>
         </div>

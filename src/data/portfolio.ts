@@ -10,7 +10,8 @@ export type ProjectVisualMode =
   | 'focus-flow-mockup'
   | 'cycleworks-mockup'
   | 'screenshot-gallery'
-  | 'visual-art-diptych';
+  | 'visual-art-diptych'
+  | 'github-repo';
 
 export type GallerySeries = 'Cycling Scenes' | 'Portraits' | 'Visual Edits';
 
@@ -29,6 +30,18 @@ export interface DisciplineItem {
   accentWash: string;
 }
 
+export interface GithubRepoMeta {
+  repoName: string;
+  fullName: string;
+  language: string | null;
+  defaultBranch: string;
+  stars: number;
+  sizeKb: number;
+  updatedAt: string;
+  pushedAt: string;
+  topics: string[];
+}
+
 export interface ProjectItem {
   id: string;
   index: string;
@@ -44,11 +57,27 @@ export interface ProjectItem {
   tools: string[];
   visualMode: ProjectVisualMode;
   repositoryUrl?: string;
-  screenshots?: { src: string; alt: string; label: string; objectPosition?: string }[];
+  liveUrl?: string;
+  source?: 'curated' | 'github';
+  githubMeta?: GithubRepoMeta;
+  screenshots?: {
+    src: string;
+    alt: string;
+    label: string;
+    objectPosition?: string;
+    width?: number;
+    height?: number;
+  }[];
   artworks?: { src: string; alt: string; label: string; objectPosition?: string }[];
   accentColor: string;
   interactiveDemo?: 'telemetry' | 'inventory';
 }
+
+export type GalleryCutoutVariant =
+  | 'top-left'
+  | 'top-right'
+  | 'bottom-left'
+  | 'bottom-right';
 
 export interface GalleryItem {
   id: string;
@@ -59,6 +88,9 @@ export interface GalleryItem {
   caption: string;
   image: string;
   aspect: 'portrait' | 'square' | 'tall';
+  width: number;
+  height: number;
+  cutout: GalleryCutoutVariant;
   objectPosition?: string;
 }
 
@@ -104,10 +136,10 @@ export const PROFILE = {
   email: 'rinshidbasheer.117@gmail.com',
   location: 'Dubai, UAE',
   coordinates: '25.2048° N · 55.2708° E',
-  roleLine: 'Creative Builder · Visual Designer · Cyclist',
-  heroHeadline: 'Creative builder, visual designer, and cyclist crafting useful digital tools.',
+  roleLine: 'Creative Builder · Designer · Cyclist',
+  heroHeadline: 'Crafting kinetic digital tools.',
   heroLead:
-    'I am Rinshid Basheer in Dubai—building cycling and focus tools, visual edits, and responsive web interfaces while sharing the process openly on Instagram.',
+    'Rinshid Basheer — building cycling systems, visual edits, and fluid web interfaces in Dubai.',
 };
 
 export const HERO_METRICS = [
@@ -219,11 +251,15 @@ export const PROJECTS: ProjectItem[] = [
         src: ASSETS.arcBikeStudioOverview,
         alt: 'ARC Bike Studio 2.0 overview dashboard with example ride data',
         label: 'Overview · example ride data',
+        width: 731,
+        height: 1024,
       },
       {
         src: ASSETS.arcBikeStudioPowerZones,
         alt: 'ARC Bike Studio 2.0 power and energy zones view with example ride data',
         label: 'Power & zones · example ride data',
+        width: 1024,
+        height: 720,
       },
     ],
     accentColor: '#B8F34A',
@@ -250,11 +286,15 @@ export const PROJECTS: ProjectItem[] = [
         src: ASSETS.arcBikeStudioAiOverview,
         alt: 'ARC Bike Studio.AI overview dashboard with example ride data',
         label: 'Static overview · example ride data',
+        width: 1020,
+        height: 680,
       },
       {
         src: ASSETS.arcBikeStudioAiPowerZones,
         alt: 'ARC Bike Studio.AI power curve and zone distribution view',
         label: 'Power & zones · example ride data',
+        width: 1020,
+        height: 680,
       },
     ],
     accentColor: '#F23636',
@@ -408,7 +448,10 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     caption: 'Seated on the black carbon road bike in crimson-sleeved kit under a sharp diagonal studio beam.',
     image: ASSETS.studioBikeHero,
     aspect: 'portrait',
-    objectPosition: 'center 24%',
+    width: 1632,
+    height: 2048,
+    cutout: 'top-right',
+    objectPosition: 'center center',
   },
   {
     id: 'g-desert-fog',
@@ -419,7 +462,10 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     caption: 'Walking out into heavy morning mist along the yellow-lined desert cycling road in UAE Cycle kit.',
     image: ASSETS.desertMistWalk,
     aspect: 'portrait',
-    objectPosition: 'center 20%',
+    width: 1440,
+    height: 1800,
+    cutout: 'top-left',
+    objectPosition: 'center center',
   },
   {
     id: 'g-factor-dunes',
@@ -430,7 +476,10 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     caption: 'Leaning over the grey-and-black Factor road bike beside terracotta dunes before rolling out.',
     image: ASSETS.factorDesert,
     aspect: 'portrait',
-    objectPosition: 'center 28%',
+    width: 1084,
+    height: 1439,
+    cutout: 'top-right',
+    objectPosition: 'center center',
   },
   {
     id: 'g-downtown-rig',
@@ -441,7 +490,10 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     caption: 'Locking in the chest-mount action camera outside Barry’s with the Burj Khalifa rising behind.',
     image: ASSETS.downtownPov,
     aspect: 'portrait',
-    objectPosition: 'center 24%',
+    width: 1084,
+    height: 1337,
+    cutout: 'bottom-right',
+    objectPosition: 'center center',
   },
   {
     id: 'g-skyline-visor',
@@ -452,7 +504,10 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     caption: 'Daylight close-up in matte helmet and blue mirrored cycling glasses reflecting Dubai skyscrapers.',
     image: ASSETS.skylineVisor,
     aspect: 'portrait',
-    objectPosition: 'center 22%',
+    width: 1086,
+    height: 1448,
+    cutout: 'bottom-left',
+    objectPosition: 'center center',
   },
 
   // Studio & Lifestyle Portraits (5)
@@ -465,7 +520,10 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     caption: 'High-contrast monochrome portrait outlined by warm amber rim light against pure black.',
     image: ASSETS.goldRimPortrait,
     aspect: 'tall',
-    objectPosition: 'center 20%',
+    width: 1024,
+    height: 1536,
+    cutout: 'bottom-right',
+    objectPosition: 'center center',
   },
   {
     id: 'g-noir-suit',
@@ -476,7 +534,10 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     caption: 'Backlit monochrome editorial portrait wearing an all-black tailored suit and dark shield sunglasses.',
     image: ASSETS.noirShadesSuit,
     aspect: 'portrait',
-    objectPosition: 'center 18%',
+    width: 1122,
+    height: 1402,
+    cutout: 'bottom-left',
+    objectPosition: 'center center',
   },
   {
     id: 'g-bronze-lift',
@@ -487,7 +548,10 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     caption: 'Full-length architectural portrait in navy blazer and grey trousers framed by bronze elevator lighting.',
     image: ASSETS.bronzeElevator,
     aspect: 'tall',
-    objectPosition: 'center 20%',
+    width: 1024,
+    height: 1536,
+    cutout: 'bottom-left',
+    objectPosition: 'center center',
   },
   {
     id: 'g-bw-harness',
@@ -498,7 +562,10 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     caption: 'Monochrome athletic close-up adjusting the chest camera harness with mirrored cycling shield optics.',
     image: ASSETS.bwChestRig,
     aspect: 'portrait',
-    objectPosition: 'center 20%',
+    width: 1084,
+    height: 1354,
+    cutout: 'top-right',
+    objectPosition: 'center center',
   },
   {
     id: 'g-monochrome-head',
@@ -509,7 +576,10 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     caption: 'Crisp black-and-white studio portrait in a dark suit, white dress shirt, and tie.',
     image: ASSETS.bwHeadshot,
     aspect: 'square',
-    objectPosition: 'center 20%',
+    width: 1122,
+    height: 1122,
+    cutout: 'bottom-right',
+    objectPosition: 'center center',
   },
 
   // Visual Edits & Poster Art (2)
@@ -522,6 +592,9 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     caption: 'Monochrome particle-cloud cyclist poster with glowing orange sparks and Dubai GPS typography.',
     image: ASSETS.particleCyclist,
     aspect: 'tall',
+    width: 1024,
+    height: 1536,
+    cutout: 'top-left',
     objectPosition: 'center center',
   },
   {
@@ -533,7 +606,10 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     caption: 'Creative long-exposure composite wrapping swirling blue-and-gold star trails around the road bike.',
     image: ASSETS.starTrailBike,
     aspect: 'portrait',
-    objectPosition: 'center 26%',
+    width: 1122,
+    height: 1402,
+    cutout: 'bottom-right',
+    objectPosition: 'center center',
   },
 ];
 

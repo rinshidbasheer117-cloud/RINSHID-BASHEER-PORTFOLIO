@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { Maximize2 } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   ASSETS,
@@ -7,12 +6,11 @@ import {
   type GalleryItem,
   type GallerySeries,
 } from '../data/portfolio';
-import { ResilientImage } from '../components/ResilientImage';
 import { LightboxModal } from '../components/LightboxModal';
 import { ParticlePosterEffect } from '../components/ParticlePosterEffect';
 import { OrbitalFlowEffect } from '../components/OrbitalFlowEffect';
+import { SculptedPhotoCard } from '../components/SculptedPhotoCard';
 import {
-  InteractiveCard,
   MaskReveal,
   usePortfolioReducedMotion,
 } from '../components/MotionPrimitives';
@@ -39,15 +37,65 @@ const SERIES_FILTERS: { id: SeriesFilter; label: string; count: number }[] = [
   },
 ];
 
+function useMasonryColumnCount() {
+  const [cols, setCols] = useState(() => {
+    if (typeof window === 'undefined') return 3;
+    if (window.innerWidth >= 1024) return 3;
+    if (window.innerWidth >= 640) return 2;
+    return 1;
+  });
+
+  useEffect(() => {
+    const update = () => {
+      if (window.innerWidth >= 1024) setCols(3);
+      else if (window.innerWidth >= 640) setCols(2);
+      else setCols(1);
+    };
+    update();
+    window.addEventListener('resize', update, { passive: true });
+    window.addEventListener('orientationchange', update, { passive: true });
+    return () => {
+      window.removeEventListener('resize', update);
+      window.removeEventListener('orientationchange', update);
+    };
+  }, []);
+
+  return cols;
+}
+
 export function VisualsPage() {
   const [series, setSeries] = useState<SeriesFilter>('All');
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const reducedMotion = usePortfolioReducedMotion();
+  const columnCount = useMasonryColumnCount();
 
-  const visibleItems: GalleryItem[] =
-    series === 'All'
-      ? GALLERY_ITEMS
-      : GALLERY_ITEMS.filter((item) => item.series === series);
+  const visibleItems: GalleryItem[] = useMemo(
+    () =>
+      series === 'All'
+        ? GALLERY_ITEMS
+        : GALLERY_ITEMS.filter((item) => item.series === series),
+    [series],
+  );
+
+  // Shortest-column balanced distribution using each photo's exact natural height/width
+  // so mixed portrait, square, and landscape frames align cleanly without disruption.
+  const columns = useMemo(() => {
+    const buckets: Array<Array<{ item: GalleryItem; index: number }>> =
+      Array.from({ length: columnCount }, () => []);
+    const heights = Array.from({ length: columnCount }, () => 0);
+
+    visibleItems.forEach((item, index) => {
+      let shortest = 0;
+      for (let i = 1; i < columnCount; i++) {
+        if (heights[i] < heights[shortest]) shortest = i;
+      }
+      buckets[shortest].push({ item, index });
+      const normalizedHeight = item.height / Math.max(1, item.width);
+      heights[shortest] += normalizedHeight + 0.14;
+    });
+
+    return buckets;
+  }, [visibleItems, columnCount]);
 
   return (
     <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-32 sm:pt-36 pb-20 sm:pb-28 space-y-12">
@@ -63,9 +111,9 @@ export function VisualsPage() {
             </h1>
           </MaskReveal>
           <p className="text-sm sm:text-base text-muted leading-relaxed">
-            Every photograph organized cleanly by scene—road cycling captures across
-            Dubai, studio and architectural portraits, and experimental visual art edits.
-            Click any frame to open fullscreen.
+            Every photograph framed to its exact natural orientation with sculpted
+            corner pockets positioned away from faces and focal subjects. Click any
+            frame to inspect fullscreen.
           </p>
         </div>
 
@@ -115,76 +163,51 @@ export function VisualsPage() {
         </div>
       </div>
 
-      {/* Media-First Responsive Masonry Grid with Interactive Tilt + Spotlight */}
-      <div className="columns-1 sm:columns-2 lg:columns-3 gap-5 space-y-5">
-        {visibleItems.map((item, idx) => (
-          <InteractiveCard
-            key={item.id}
-            as="figure"
-            delay={Math.min(idx * MOTION_STAGGER.tight, 0.25)}
-            tiltMax={3.4}
-            lift={-5}
-            spotlightColor="rgba(255, 255, 255, 0.14)"
-            onClick={(event) => {
-              event.currentTarget.focus();
-              setLightboxIdx(idx);
-            }}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' || event.key === ' ') {
-                event.preventDefault();
-                setLightboxIdx(idx);
-              }
-            }}
-            role="button"
-            tabIndex={0}
-            ariaHasPopup="dialog"
-            ariaLabel={`Open ${item.title} in fullscreen`}
-            className="break-inside-avoid group rounded-2xl overflow-hidden bg-surface border border-line hover:border-line-strong transition-colors cursor-pointer"
-          >
-            <div
-              className={`relative overflow-hidden bg-inset ${
-                item.aspect === 'square'
-                  ? 'aspect-square'
-                  : item.aspect === 'tall'
-                  ? 'aspect-[3/4]'
-                  : 'aspect-[4/5]'
-              }`}
-            >
-              <ResilientImage
+      {/* Balanced Orientation-Fitted Sculpted Masonry Grid */}
+      <div
+        className="grid gap-5 sm:gap-6 items-start"
+        style={{ gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))` }}
+      >
+        {columns.map((column, colIdx) => (
+          <div key={colIdx} className="flex flex-col gap-5 sm:gap-6 min-w-0">
+            {column.map(({ item, index }) => (
+              <SculptedPhotoCard
+                key={item.id}
                 src={item.image}
                 alt={item.title}
+                title={item.title}
+                kicker={item.series}
+                meta={item.location}
+                indexLabel={String(index + 1).padStart(2, '0')}
+                variant={item.cutout}
+                naturalWidth={item.width}
+                naturalHeight={item.height}
                 objectPosition={item.objectPosition}
-                className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+                delay={Math.min(index * MOTION_STAGGER.tight, 0.24)}
+                ariaLabel={`Open ${item.title} in fullscreen`}
+                onClick={(event) => {
+                  event.currentTarget.focus();
+                  setLightboxIdx(index);
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    setLightboxIdx(index);
+                  }
+                }}
+                overlay={
+                  <>
+                    {item.image === ASSETS.particleCyclist && (
+                      <ParticlePosterEffect density="normal" />
+                    )}
+                    {item.image === ASSETS.starTrailBike && (
+                      <OrbitalFlowEffect density="normal" />
+                    )}
+                  </>
+                }
               />
-              {item.image === ASSETS.particleCyclist && (
-                <ParticlePosterEffect density="normal" />
-              )}
-              {item.image === ASSETS.starTrailBike && (
-                <OrbitalFlowEffect density="normal" />
-              )}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent opacity-80 sm:opacity-65 group-hover:opacity-95 transition-opacity duration-300 pointer-events-none" />
-
-              <div className="absolute top-4 right-4 z-20 opacity-0 -translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]">
-                <span className="liquid-glass-nav inline-flex items-center justify-center w-9 h-9 rounded-full text-white">
-                  <Maximize2 className="w-4 h-4" />
-                </span>
-              </div>
-
-              <figcaption className="absolute bottom-0 inset-x-0 z-20 p-5 space-y-1 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-0.5">
-                <div className="flex items-center gap-2 text-[11px] text-white/80">
-                  <span className="text-[#FF8A6E] font-medium">{item.series}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{item.location}</span>
-                </div>
-                <div className="font-subdisplay text-2xl font-bold tracking-tight text-white">
-                  {item.title}
-                </div>
-                <p className="text-xs text-white/75 line-clamp-2 pt-0.5">
-                  {item.caption}
-                </p>
-              </figcaption>
-            </div>
-          </InteractiveCard>
+            ))}
+          </div>
         ))}
       </div>
 

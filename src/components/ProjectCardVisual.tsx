@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePortfolioReducedMotion } from './MotionPrimitives';
 import { ASSETS, type ProjectItem } from '../data/portfolio';
+import { formatMonthYear } from '../lib/githubProjects';
 import { ResilientImage } from './ResilientImage';
 import { ParticlePosterEffect } from './ParticlePosterEffect';
 import { OrbitalFlowEffect } from './OrbitalFlowEffect';
@@ -65,7 +66,7 @@ function TelemetryCardMockup({
     <div
       ref={cardRef}
       className={`relative w-full ${
-        compact ? 'h-64 sm:h-72' : 'h-72 sm:h-80'
+        compact ? 'min-h-[256px] sm:min-h-[288px]' : 'min-h-[288px] sm:min-h-[320px]'
       } bg-[#0D0D0D] overflow-hidden p-5 sm:p-6 flex flex-col justify-between border-b border-white/[0.08]`}
     >
       <div
@@ -216,7 +217,7 @@ function FocusFlowMockup({ compact }: { compact?: boolean }) {
   return (
     <div
       className={`relative w-full ${
-        compact ? 'h-64 sm:h-72' : 'h-72 sm:h-80'
+        compact ? 'min-h-[256px] sm:min-h-[288px]' : 'min-h-[288px] sm:min-h-[320px]'
       } bg-[#0D0D0F] overflow-hidden p-5 sm:p-6 flex flex-col justify-between border-b border-white/[0.08]`}
     >
       <div className="relative z-10 flex items-center justify-between gap-3 text-[10px] sm:text-[11px] font-mono text-[#9A9A95]">
@@ -261,7 +262,7 @@ function CycleWorksMockup({ compact }: { compact?: boolean }) {
   return (
     <div
       className={`relative w-full ${
-        compact ? 'h-64 sm:h-72' : 'h-72 sm:h-80'
+        compact ? 'min-h-[256px] sm:min-h-[288px]' : 'min-h-[288px] sm:min-h-[320px]'
       } bg-[#0D0D0D] overflow-hidden p-5 sm:p-6 flex flex-col justify-between border-b border-white/[0.08]`}
     >
       <div className="relative z-10 flex items-center justify-between gap-3 text-[10px] sm:text-[11px] font-mono text-[#9A9A95]">
@@ -314,40 +315,90 @@ function ScreenshotGalleryMockup({
   project: ProjectItem;
   compact?: boolean;
 }) {
-  const screenshots = project.screenshots ?? [];
+  const screenshots = (project.screenshots ?? []).slice(0, 2);
   const label = project.title.toUpperCase();
+
+  // Compute proportional grid columns from natural aspect ratios so portrait + landscape
+  // pairs (e.g., 731x1024 + 1024x720) sit side-by-side in harmony without distortion.
+  const firstRatio =
+    screenshots[0]?.width && screenshots[0]?.height
+      ? screenshots[0].width / screenshots[0].height
+      : 1;
+  const secondRatio =
+    screenshots[1]?.width && screenshots[1]?.height
+      ? screenshots[1].width / screenshots[1].height
+      : 1;
+  const bothLandscape = firstRatio > 1.15 && secondRatio > 1.15;
 
   return (
     <div
       role="group"
       aria-label={`${project.title} app screenshots, example ride data`}
       className={`relative w-full ${
-        compact ? 'h-64 sm:h-72' : 'h-72 sm:h-80'
-      } bg-[#090909] overflow-hidden p-3 sm:p-4 flex flex-col gap-2.5 border-b border-white/[0.08]`}
+        compact ? 'min-h-[260px] sm:min-h-[288px]' : 'min-h-[288px] sm:min-h-[320px]'
+      } bg-[#090909] overflow-hidden p-3 sm:p-4 flex flex-col justify-between gap-3 border-b border-white/[0.08]`}
     >
       <div className="flex items-center justify-between gap-3 px-1 text-[10px] sm:text-[11px] font-mono text-[#9A9A95]">
         <span className="truncate tracking-wider text-[#D5D5D0]">{label}</span>
         <span className="text-[#FF8A6E] shrink-0">APP CAPTURES · EXAMPLE DATA</span>
       </div>
-      <div className="grid grid-cols-2 gap-2 flex-1 min-h-0">
-        {screenshots.slice(0, 2).map((screen) => (
-          <figure
-            key={screen.src}
-            className="relative min-w-0 overflow-hidden rounded-lg bg-[#111111] border border-white/[0.08]"
-          >
-            <ResilientImage
-              src={screen.src}
-              alt={screen.alt}
-              objectPosition={screen.objectPosition ?? 'center top'}
-              loading="lazy"
-              className="w-full h-full object-cover"
-            />
-            <figcaption className="absolute inset-x-0 bottom-0 px-2 py-1.5 bg-gradient-to-t from-black/90 to-transparent text-[9px] sm:text-[10px] font-medium text-white/90 truncate">
-              {screen.label}
-            </figcaption>
-          </figure>
-        ))}
-      </div>
+
+      {bothLandscape ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-center my-auto">
+          {screenshots.map((screen) => {
+            const w = screen.width ?? 1020;
+            const h = screen.height ?? 680;
+            return (
+              <figure
+                key={screen.src}
+                style={{ aspectRatio: `${w} / ${h}` }}
+                className="relative w-full overflow-hidden rounded-lg bg-[#111111] border border-white/[0.08]"
+              >
+                <ResilientImage
+                  src={screen.src}
+                  alt={screen.alt}
+                  objectPosition={screen.objectPosition ?? 'center center'}
+                  loading="lazy"
+                  className="w-full h-full object-cover"
+                />
+                <figcaption className="absolute inset-x-0 bottom-0 px-2 py-1 bg-gradient-to-t from-black/90 to-transparent text-[9px] sm:text-[10px] font-medium text-white/90 truncate">
+                  {screen.label}
+                </figcaption>
+              </figure>
+            );
+          })}
+        </div>
+      ) : (
+        <div
+          className="grid gap-2.5 items-center my-auto"
+          style={{
+            gridTemplateColumns: `${firstRatio.toFixed(2)}fr ${secondRatio.toFixed(2)}fr`,
+          }}
+        >
+          {screenshots.map((screen) => {
+            const w = screen.width ?? 1024;
+            const h = screen.height ?? 1024;
+            return (
+              <figure
+                key={screen.src}
+                style={{ aspectRatio: `${w} / ${h}` }}
+                className="relative w-full overflow-hidden rounded-lg bg-[#111111] border border-white/[0.08]"
+              >
+                <ResilientImage
+                  src={screen.src}
+                  alt={screen.alt}
+                  objectPosition={screen.objectPosition ?? 'center center'}
+                  loading="lazy"
+                  className="w-full h-full object-cover"
+                />
+                <figcaption className="absolute inset-x-0 bottom-0 px-2 py-1 bg-gradient-to-t from-black/90 to-transparent text-[9px] sm:text-[10px] font-medium text-white/90 truncate">
+                  {screen.label}
+                </figcaption>
+              </figure>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
@@ -363,15 +414,25 @@ function VisualArtDiptych({
 
   return (
     <div
-      className={`relative w-full ${
-        compact ? 'h-72 sm:h-80' : 'h-80 sm:h-96'
-      } bg-[#0B0B0B] overflow-hidden grid grid-cols-2 gap-1.5 p-1.5 border-b border-white/[0.08]`}
+      className={`relative w-full bg-[#0B0B0B] overflow-hidden grid grid-cols-2 items-center ${
+        compact ? 'gap-1.5 p-2' : 'gap-2.5 p-2.5 sm:p-3'
+      } border-b border-white/[0.08]`}
     >
       {artworks.map((art) => {
         const isParticlePoster = art.src === ASSETS.particleCyclist;
         const isStarTrail = art.src === ASSETS.starTrailBike;
+        // Preserve each artwork's true natural aspect ratio (2:3 vs 4:5) with zero distortion
+        const naturalAspect = isParticlePoster
+          ? '1024 / 1536'
+          : isStarTrail
+          ? '1122 / 1402'
+          : '4 / 5';
         return (
-          <div key={art.src} className="relative overflow-hidden rounded-xl bg-[#090909]">
+          <div
+            key={art.src}
+            style={{ aspectRatio: naturalAspect }}
+            className="relative w-full overflow-hidden rounded-xl bg-[#090909]"
+          >
             <ResilientImage
               src={art.src}
               alt={art.alt}
@@ -391,6 +452,115 @@ function VisualArtDiptych({
   );
 }
 
+function GithubRepoCardVisual({
+  project,
+  compact,
+}: {
+  project: ProjectItem;
+  compact?: boolean;
+}) {
+  const meta = project.githubMeta;
+  const updatedLabel = formatMonthYear(meta?.pushedAt ?? meta?.updatedAt);
+  const rows = [
+    {
+      idx: '01',
+      label: 'Primary Stack',
+      value: meta?.language ?? 'Web / Source',
+      active: true,
+    },
+    {
+      idx: '02',
+      label: 'Default Branch',
+      value: meta?.defaultBranch ?? 'main',
+      active: false,
+    },
+    {
+      idx: '03',
+      label: project.liveUrl ? 'Deployment' : 'Visibility',
+      value: project.liveUrl ? 'Live Web Preview' : 'Public Source',
+      active: Boolean(project.liveUrl),
+    },
+  ];
+
+  return (
+    <div
+      className={`relative w-full ${
+        compact ? 'min-h-[256px] sm:min-h-[288px]' : 'min-h-[288px] sm:min-h-[320px]'
+      } bg-[#0D0D0D] overflow-hidden p-5 sm:p-6 flex flex-col justify-between border-b border-white/[0.08]`}
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-[0.13]"
+        style={{
+          backgroundImage:
+            'radial-gradient(rgba(255,255,255,0.22) 1px, transparent 1px)',
+          backgroundSize: '20px 20px',
+        }}
+      />
+
+      <div className="relative z-10 flex items-center justify-between gap-3 text-[10px] sm:text-[11px] font-hud text-[#9A9A95] uppercase tracking-[0.08em]">
+        <span className="truncate text-[#D5D5D0]">
+          {meta?.repoName ?? project.title}
+        </span>
+        <span className="text-[#FF8A6E] shrink-0 tabular-nums">
+          {updatedLabel ? `GITHUB · ${updatedLabel}` : 'GITHUB REPO'}
+        </span>
+      </div>
+
+      <div className="relative z-10 space-y-4 my-auto py-3">
+        <div>
+          <div className="font-hud text-[10px] uppercase tracking-[0.1em] text-[#8A8A85]">
+            AUTO-SYNCED REPOSITORY
+          </div>
+          <h4 className="font-subdisplay text-2xl sm:text-3xl font-bold tracking-tight text-[#F5F5F3] mt-1 truncate">
+            {project.title}
+          </h4>
+        </div>
+
+        <div className="divide-y divide-white/[0.07] border-y border-white/[0.07]">
+          {rows.map((row) => (
+            <div
+              key={row.idx}
+              className="flex items-center justify-between gap-3 py-2"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <span
+                  className={`font-hud text-[11px] tabular-nums shrink-0 ${
+                    row.active ? 'text-[#FF8A6E]' : 'text-[#6E6E6A]'
+                  }`}
+                >
+                  {row.idx}
+                </span>
+                <span className="text-xs sm:text-sm text-[#9A9A95] truncate">
+                  {row.label}
+                </span>
+              </div>
+              <span
+                className={`font-hud text-[11px] uppercase tracking-[0.06em] truncate ${
+                  row.active ? 'text-[#F5F5F3] font-semibold' : 'text-[#B5B5B0]'
+                }`}
+              >
+                {row.value}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="relative z-10 flex items-center justify-between gap-3 text-[10px] sm:text-[11px] font-hud text-[#8A8A85]">
+        <span className="truncate">{meta?.fullName ?? 'github.com/rinshidbasheer117-cloud'}</span>
+        <span className="text-[#D0D0CB] tabular-nums shrink-0">
+          {meta && meta.stars > 0
+            ? `${meta.stars} ${meta.stars === 1 ? 'star' : 'stars'}`
+            : meta && meta.sizeKb > 0
+            ? `${meta.sizeKb} KB`
+            : 'Synced'}
+        </span>
+      </div>
+    </div>
+  );
+}
+
 export function ProjectCardVisual({ project, compact }: ProjectCardVisualProps) {
   if (project.visualMode === 'telemetry-mockup') {
     return <TelemetryCardMockup project={project} compact={compact} />;
@@ -406,6 +576,9 @@ export function ProjectCardVisual({ project, compact }: ProjectCardVisualProps) 
   }
   if (project.visualMode === 'screenshot-gallery') {
     return <ScreenshotGalleryMockup project={project} compact={compact} />;
+  }
+  if (project.visualMode === 'github-repo') {
+    return <GithubRepoCardVisual project={project} compact={compact} />;
   }
   return <VisualArtDiptych project={project} compact={compact} />;
 }

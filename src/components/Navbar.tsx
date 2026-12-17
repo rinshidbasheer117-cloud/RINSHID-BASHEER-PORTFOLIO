@@ -320,6 +320,7 @@ export function Navbar({
             aria-modal="true"
             aria-label="Mobile navigation"
             tabIndex={-1}
+            data-lenis-prevent
             initial={reducedMotion ? false : { opacity: 0 }}
             animate={reducedMotion ? undefined : {
               opacity: 1,

@@ -118,6 +118,7 @@ export function LightboxModal({
           aria-modal="true"
           aria-labelledby="lightbox-title"
           tabIndex={-1}
+          data-lenis-prevent
           initial={reducedMotion ? false : { opacity: 0 }}
           animate={reducedMotion ? undefined : {
             opacity: 1,
@@ -128,7 +129,7 @@ export function LightboxModal({
             transition: { duration: MOTION_DURATION.sm, ease: MOTION_EASE.exit },
           }}
           onClick={onClose}
-          className="fixed inset-0 z-50 bg-canvas/95 backdrop-blur-xl flex flex-col justify-between p-4 sm:p-8"
+          className="fixed inset-0 z-50 bg-canvas/95 backdrop-blur-xl flex flex-col justify-between p-3 sm:p-6 lg:p-8"
         >
           <div
             onClick={(event) => event.stopPropagation()}
@@ -186,14 +187,14 @@ export function LightboxModal({
                   scale: 0.985,
                   transition: { duration: MOTION_DURATION.sm, ease: MOTION_EASE.exit },
                 }}
-                className="relative max-h-[72vh] w-full flex items-center justify-center overflow-hidden rounded-xl"
+                className="relative max-h-[calc(100dvh-168px)] sm:max-h-[72dvh] w-full flex items-center justify-center overflow-hidden rounded-xl"
               >
-                <div className="relative inline-flex items-center justify-center max-h-[72vh] max-w-full overflow-hidden rounded-xl border border-line shadow-2xl">
+                <div className="relative inline-flex items-center justify-center max-h-[calc(100dvh-168px)] sm:max-h-[72dvh] max-w-full overflow-hidden rounded-xl border border-line shadow-2xl">
                   <ResilientImage
                     src={current.image}
                     alt={current.title}
                     loading="eager"
-                    className="max-h-[72vh] max-w-full w-auto h-auto object-contain block"
+                    className="max-h-[calc(100dvh-168px)] sm:max-h-[72dvh] max-w-full w-auto h-auto object-contain block"
                   />
                   {current.image === ASSETS.particleCyclist && (
                     <ParticlePosterEffect density="hero" />

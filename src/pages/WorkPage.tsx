@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { ArrowUpRight, RefreshCw } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { PROJECTS, type ProjectCategory, type ProjectItem } from '../data/portfolio';
+import { formatShortDate } from '../lib/githubProjects';
 import { ProjectCardVisual } from '../components/ProjectCardVisual';
 import {
   InteractiveCard,
@@ -12,45 +13,63 @@ import {
 import { MOTION_SPRING, MOTION_STAGGER } from '../lib/motionTokens';
 
 interface WorkPageProps {
+  projects?: ProjectItem[];
+  lastScannedAt?: string | null;
+  isScanning?: boolean;
+  onScanNow?: () => Promise<void>;
   onSelectProject: (project: ProjectItem) => void;
 }
 
 type WorkFilter = 'All' | ProjectCategory;
 
-const CATEGORY_FILTERS: { id: WorkFilter; label: string; count: number }[] = [
-  { id: 'All', label: 'All', count: PROJECTS.length },
-  {
-    id: 'Kinetic Interfaces',
-    label: 'Kinetic Interfaces',
-    count: PROJECTS.filter((p) => p.category === 'Kinetic Interfaces').length,
-  },
-  {
-    id: 'Cycling Systems',
-    label: 'Cycling Systems',
-    count: PROJECTS.filter((p) => p.category === 'Cycling Systems').length,
-  },
-  {
-    id: 'Visual Direction',
-    label: 'Visual Direction',
-    count: PROJECTS.filter((p) => p.category === 'Visual Direction').length,
-  },
-];
-
-export function WorkPage({ onSelectProject }: WorkPageProps) {
+export function WorkPage({
+  projects = PROJECTS,
+  lastScannedAt = null,
+  isScanning = false,
+  onScanNow,
+  onSelectProject,
+}: WorkPageProps) {
   const [filter, setFilter] = useState<WorkFilter>('All');
   const reducedMotion = usePortfolioReducedMotion();
 
-  const filtered =
-    filter === 'All'
-      ? PROJECTS
-      : PROJECTS.filter((project) => project.category === filter);
+  const categoryFilters = useMemo(
+    (): { id: WorkFilter; label: string; count: number }[] => [
+      { id: 'All', label: 'All', count: projects.length },
+      {
+        id: 'Kinetic Interfaces',
+        label: 'Kinetic Interfaces',
+        count: projects.filter((p) => p.category === 'Kinetic Interfaces').length,
+      },
+      {
+        id: 'Cycling Systems',
+        label: 'Cycling Systems',
+        count: projects.filter((p) => p.category === 'Cycling Systems').length,
+      },
+      {
+        id: 'Visual Direction',
+        label: 'Visual Direction',
+        count: projects.filter((p) => p.category === 'Visual Direction').length,
+      },
+    ],
+    [projects],
+  );
+
+  const filtered = useMemo(
+    () =>
+      filter === 'All'
+        ? projects
+        : projects.filter((project) => project.category === filter),
+    [filter, projects],
+  );
+
+  const formattedLastScan = formatShortDate(lastScannedAt);
 
   return (
     <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-32 sm:pt-36 pb-20 sm:pb-28 space-y-10">
       {/* Editorial Header */}
       <div className="space-y-4 max-w-2xl">
-        <div className="text-xs font-medium text-accent">
-          Selected Work · {String(PROJECTS.length).padStart(2, '0')} Projects
+        <div className="font-hud text-xs font-medium uppercase tracking-[0.08em] text-accent tabular-nums">
+          Selected Work · {String(projects.length).padStart(2, '0')} Projects
         </div>
         <MaskReveal delay={MOTION_STAGGER.tight}>
           <h1 className="font-display text-[1.55rem] sm:text-3xl lg:text-[36px] font-extrabold uppercase tracking-[0.015em] leading-[1.14] text-primary">
@@ -58,8 +77,8 @@ export function WorkPage({ onSelectProject }: WorkPageProps) {
           </h1>
         </MaskReveal>
         <p className="text-sm sm:text-base text-muted leading-relaxed">
-          Open any project for its details. Two ARC projects show captured app screens;
-          previews without repository screenshots are clearly labeled mockups.
+          Open any project for its details. New and updated public GitHub repositories
+          sync automatically each day alongside curated builds and captured app screens.
         </p>
       </div>
 
@@ -70,7 +89,7 @@ export function WorkPage({ onSelectProject }: WorkPageProps) {
           aria-label="Filter projects by discipline"
           className="inline-flex flex-wrap items-center gap-1 p-1.5 bg-surface border border-line rounded-xl self-start"
         >
-          {CATEGORY_FILTERS.map((category) => {
+          {categoryFilters.map((category) => {
             const active = filter === category.id;
             return (
               <button
@@ -105,27 +124,45 @@ export function WorkPage({ onSelectProject }: WorkPageProps) {
           })}
         </div>
 
-        <div className="flex items-center gap-3 text-xs text-subtle">
-          <span aria-live="polite" className="font-mono tabular-nums">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-subtle">
+          <span aria-live="polite" className="font-mono tabular-nums whitespace-nowrap">
             Showing {String(filtered.length).padStart(2, '0')} of{' '}
-            {String(PROJECTS.length).padStart(2, '0')}
+            {String(projects.length).padStart(2, '0')}
           </span>
           {filter !== 'All' && (
             <button
               type="button"
               onClick={() => setFilter('All')}
-              className="text-accent hover:text-primary font-medium transition-colors"
+              className="text-accent hover:text-primary font-medium transition-colors whitespace-nowrap shrink-0"
             >
               Show all
+            </button>
+          )}
+          {onScanNow && (
+            <button
+              type="button"
+              onClick={() => void onScanNow()}
+              disabled={isScanning}
+              title={
+                formattedLastScan
+                  ? `Scans GitHub daily · Last checked ${formattedLastScan}`
+                  : 'Scan GitHub for new or updated repositories'
+              }
+              className="inline-flex min-h-10 items-center gap-1.5 px-3 py-1.5 rounded-lg border border-line bg-surface hover:border-line-strong text-secondary hover:text-primary transition-colors whitespace-nowrap shrink-0 disabled:opacity-60"
+            >
+              <RefreshCw
+                className={`w-3.5 h-3.5 ${isScanning && !reducedMotion ? 'animate-spin' : ''}`}
+              />
+              <span>{isScanning ? 'Scanning…' : 'Sync GitHub'}</span>
             </button>
           )}
         </div>
       </div>
 
-      {/* Interactive Bento Grid: single-column portrait stack on mobile, 2-column on desktop */}
+      {/* Interactive Bento Grid: 1-col portrait mobile, 2-col tablet, 12-col desktop */}
       <motion.div
         layout={!reducedMotion}
-        className="grid grid-cols-1 lg:grid-cols-12 gap-6"
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6"
       >
         <AnimatePresence mode="popLayout">
           {filtered.map((project, idx) => {
@@ -142,7 +179,11 @@ export function WorkPage({ onSelectProject }: WorkPageProps) {
                 delay={Math.min(idx * MOTION_STAGGER.tight, 0.24)}
                 tiltMax={isFullWidthShowcase ? 2.2 : 3}
                 lift={-5}
-                spotlightColor={isInventoryCard ? 'rgba(255, 255, 255, 0.08)' : `${project.accentColor}1E`}
+                spotlightColor={
+                  isInventoryCard
+                    ? 'rgba(255, 255, 255, 0.08)'
+                    : `${project.accentColor}1E`
+                }
                 onClick={() => onSelectProject(project)}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter' || event.key === ' ') {
@@ -156,8 +197,8 @@ export function WorkPage({ onSelectProject }: WorkPageProps) {
                 ariaLabel={`Open ${project.title} project details`}
                 className={`group rounded-2xl overflow-hidden bg-surface border border-line hover:border-line-strong transition-colors cursor-pointer ${
                   isFullWidthShowcase
-                    ? 'lg:col-span-12 grid grid-cols-1 lg:grid-cols-12'
-                    : 'lg:col-span-6 flex flex-col'
+                    ? 'md:col-span-2 lg:col-span-12 grid grid-cols-1 lg:grid-cols-12'
+                    : 'md:col-span-1 lg:col-span-6 flex flex-col'
                 }`}
               >
                 <div className={isFullWidthShowcase ? 'lg:col-span-7' : ''}>
@@ -171,13 +212,21 @@ export function WorkPage({ onSelectProject }: WorkPageProps) {
                 >
                   <div className="space-y-3">
                     <div className="flex flex-wrap items-center gap-2 text-xs text-subtle">
-                      <span className="font-mono text-accent">{project.index}</span>
+                      <span className="font-mono text-accent tabular-nums">
+                        {project.index}
+                      </span>
                       <span aria-hidden="true">·</span>
                       <span>{project.category}</span>
                       {project.year && (
                         <>
                           <span aria-hidden="true">·</span>
                           <span className="font-mono tabular-nums">{project.year}</span>
+                        </>
+                      )}
+                      {project.source === 'github' && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span className="font-mono text-secondary">GitHub</span>
                         </>
                       )}
                     </div>
@@ -206,6 +255,10 @@ export function WorkPage({ onSelectProject }: WorkPageProps) {
                             ? 'View App Screenshots'
                             : project.visualMode === 'visual-art-diptych'
                             ? 'Inspect Artwork Study'
+                            : project.visualMode === 'github-repo'
+                            ? project.liveUrl
+                              ? 'Inspect Build & Live Link'
+                              : 'Inspect Repository'
                             : 'Open Project Details'
                         }
                       />

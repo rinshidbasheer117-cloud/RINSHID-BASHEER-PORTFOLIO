@@ -8,6 +8,7 @@ import {
   type PageId,
 } from '../data/portfolio';
 import { ResilientImage } from '../components/ResilientImage';
+import { SculptedPhotoCard } from '../components/SculptedPhotoCard';
 import {
   InteractiveCard,
   MagneticAction,
@@ -87,25 +88,25 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
           </div>
         </div>
 
-        {/* Paired Formal & Lifestyle Portraits (Noir Suit + Warm Bronze Elevator with Parallax) */}
-        <div className="lg:col-span-5 grid grid-cols-2 gap-4">
-          <figure className="aspect-[3/4] rounded-2xl overflow-hidden bg-surface border border-line relative">
+        {/* Paired Formal & Lifestyle Portraits fitted to natural 4:5 and 2:3 orientations */}
+        <div className="lg:col-span-5 grid grid-cols-2 gap-4 items-start">
+          <figure className="aspect-[4/5] rounded-2xl overflow-hidden bg-surface border border-line relative">
             <ParallaxMedia range={12} className="absolute inset-0 w-full h-full">
               <ResilientImage
                 src={ASSETS.noirShadesSuit}
                 alt="Noir monochrome portrait of Rinshid Basheer in dark suit and shield sunglasses"
-                objectPosition="center 18%"
+                objectPosition="center center"
                 loading="eager"
                 className="w-full h-full object-cover"
               />
             </ParallaxMedia>
           </figure>
-          <figure className="aspect-[3/4] rounded-2xl overflow-hidden bg-surface border border-line mt-8 relative">
-            <ParallaxMedia range={14} className="absolute inset-0 w-full h-full">
+          <figure className="aspect-[2/3] rounded-2xl overflow-hidden bg-surface border border-line mt-6 relative">
+            <ParallaxMedia range={12} className="absolute inset-0 w-full h-full">
               <ResilientImage
                 src={ASSETS.bronzeElevator}
                 alt="Rinshid Basheer standing in a warm bronze elevator wearing a navy blazer"
-                objectPosition="center 20%"
+                objectPosition="center center"
                 loading="eager"
                 className="w-full h-full object-cover"
               />
@@ -175,55 +176,47 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <InteractiveCard
-            as="figure"
-            tiltMax={3}
-            lift={-4}
-            spotlightColor="rgba(255, 255, 255, 0.14)"
-            className="group relative aspect-[4/5] rounded-2xl overflow-hidden bg-surface border border-line hover:border-line-strong transition-colors"
-          >
-            <ParallaxMedia range={12} className="absolute inset-0 w-full h-full">
-              <ResilientImage
-                src={ASSETS.skylineVisor}
-                alt="Daylight cycling portrait with Dubai skyscrapers reflected in blue mirrored visor"
-                objectPosition="center 22%"
-                className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-              />
-            </ParallaxMedia>
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent pointer-events-none" />
-            <figcaption className="absolute bottom-5 left-5 right-5 space-y-1">
-              <div className="text-xs font-mono text-[#FF8A6E]">Cycling Scene · Dubai</div>
-              <div className="text-sm font-medium text-white">
-                Midday ride optics catching the skyline.
-              </div>
-            </figcaption>
-          </InteractiveCard>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+          <SculptedPhotoCard
+            src={ASSETS.skylineVisor}
+            alt="Daylight cycling portrait with Dubai skyscrapers reflected in blue mirrored visor"
+            title="Midday ride optics catching the skyline."
+            kicker="Cycling Scene"
+            meta="Dubai"
+            indexLabel="01"
+            variant="bottom-left"
+            naturalWidth={1086}
+            naturalHeight={1448}
+            onClick={() => onNavigate('visuals')}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                onNavigate('visuals');
+              }
+            }}
+            ariaLabel="Open visual archive from Skyline in the Visor"
+          />
 
-          <InteractiveCard
-            as="figure"
+          <SculptedPhotoCard
+            src={ASSETS.bwChestRig}
+            alt="Monochrome close-up adjusting chest camera harness before a cycling session"
+            title="Dialing in the chest mount before rolling out."
+            kicker="Field Portrait"
+            meta="POV Rig"
+            indexLabel="02"
+            variant="top-right"
+            naturalWidth={1084}
+            naturalHeight={1354}
             delay={MOTION_STAGGER.tight}
-            tiltMax={3}
-            lift={-4}
-            spotlightColor="rgba(255, 255, 255, 0.14)"
-            className="group relative aspect-[4/5] rounded-2xl overflow-hidden bg-surface border border-line hover:border-line-strong transition-colors"
-          >
-            <ParallaxMedia range={12} className="absolute inset-0 w-full h-full">
-              <ResilientImage
-                src={ASSETS.bwChestRig}
-                alt="Monochrome close-up adjusting chest camera harness before a cycling session"
-                objectPosition="center 20%"
-                className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-              />
-            </ParallaxMedia>
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent pointer-events-none" />
-            <figcaption className="absolute bottom-5 left-5 right-5 space-y-1">
-              <div className="text-xs font-mono text-[#FF8A6E]">Field Portrait · POV Rig</div>
-              <div className="text-sm font-medium text-white">
-                Dialing in the chest mount before rolling out.
-              </div>
-            </figcaption>
-          </InteractiveCard>
+            onClick={() => onNavigate('visuals')}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                onNavigate('visuals');
+              }
+            }}
+            ariaLabel="Open visual archive from Pre-Roll Chest Rig"
+          />
         </div>
       </section>
       </ScrollReveal>

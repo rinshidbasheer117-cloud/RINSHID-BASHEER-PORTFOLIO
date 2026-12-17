@@ -367,7 +367,12 @@ export function ParallaxMedia({
     target: containerRef,
     offset: ['start end', 'end start'],
   });
-  const y = useTransform(scrollYProgress, [0, 1], [-safeRange, safeRange]);
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 140,
+    damping: 28,
+    mass: 0.35,
+  });
+  const y = useTransform(smoothProgress, [0, 1], [-safeRange, safeRange]);
 
   if (prefersReduced) {
     return (
@@ -383,7 +388,7 @@ export function ParallaxMedia({
       className={`${hasPositionClass ? '' : 'relative'} overflow-hidden ${className}`}
     >
       <motion.div
-        style={{ y, scale: 1.12 }}
+        style={{ y, scale: 1.1 }}
         className="w-full h-full will-change-transform"
       >
         {children}

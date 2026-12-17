@@ -48,32 +48,33 @@ export function FooterHorizonCanvas() {
     let isVisible = true;
     let isDocumentVisible = !document.hidden;
     let pointerX = 0.5;
+    let smoothPointerX = 0.5;
 
     const clouds: CloudPuff[] = Array.from({ length: 16 }, (_, i) => ({
       x: (i / 16) * 1.2 - 0.1,
-      y: 0.62 + (i % 4) * 0.065 + Math.random() * 0.04,
+      y: 0.7 + (i % 4) * 0.055 + Math.random() * 0.035,
       rx: 0.14 + Math.random() * 0.18,
-      ry: 0.06 + Math.random() * 0.06,
-      speed: (0.000045 + Math.random() * 0.000075) * (i % 2 === 0 ? 1 : -0.6),
+      ry: 0.05 + Math.random() * 0.05,
+      speed: (0.0028 + Math.random() * 0.0046) * (i % 2 === 0 ? 1 : -0.6),
       alpha: 0.22 + Math.random() * 0.24,
       warm: i % 3 === 0,
     }));
 
     const createEmber = (prewarm = false): EmberSpark => {
-      const maxLife = 80 + Math.random() * 110;
+      const maxLife = 1.6 + Math.random() * 2.2;
       return {
-        x: 0.28 + Math.random() * 0.44,
-        y: 0.56 + Math.random() * 0.2,
-        vx: (Math.random() - 0.5) * 0.00035,
-        vy: -(0.00025 + Math.random() * 0.00055),
+        x: 0.24 + Math.random() * 0.52,
+        y: 0.52 + Math.random() * 0.34,
+        vx: (Math.random() - 0.5) * 0.018,
+        vy: -(0.014 + Math.random() * 0.028),
         size: 0.9 + Math.random() * 1.6,
-        alpha: 0.5 + Math.random() * 0.45,
+        alpha: 0.52 + Math.random() * 0.42,
         life: prewarm ? Math.random() * maxLife : 0,
         maxLife,
       };
     };
 
-    const embers: EmberSpark[] = Array.from({ length: 34 }, () =>
+    const embers: EmberSpark[] = Array.from({ length: 38 }, () =>
       createEmber(true)
     );
 
@@ -86,7 +87,7 @@ export function FooterHorizonCanvas() {
       return {
         x: norm,
         w: 0.011 + frac * 0.012,
-        h: isSpire ? 0.17 : 0.025 + frac * 0.085,
+        h: isSpire ? 0.14 : 0.02 + frac * 0.068,
         spire: isSpire,
         lit: frac > 0.55,
       };
@@ -107,54 +108,61 @@ export function FooterHorizonCanvas() {
       }
     }
 
-    const drawFrame = (time: number) => {
+    const drawFrame = (time: number, dt: number) => {
       if (!width || !height) return;
       ctx.clearRect(0, 0, width, height);
 
-      const parallax = reducedMotion ? 0 : (pointerX - 0.5) * 18;
-      const domeCx = width * 0.44 + parallax * 0.55;
-      const domeRadius = Math.min(width * 0.36, height * 0.88);
-      const domeCy = height * 0.79;
+      if (!reducedMotion) {
+        smoothPointerX += (pointerX - smoothPointerX) * Math.min(1, dt * 4.5);
+      }
 
-      // 1. Deep atmospheric mist backdrop fading cleanly from transparent top into obsidian abyss
+      const isNarrow = width < 640;
+      const parallax = reducedMotion ? 0 : (smoothPointerX - 0.5) * 20;
+      const domeCx = width * (isNarrow ? 0.5 : 0.47) + parallax * 0.55;
+      const domeRadius = isNarrow
+        ? Math.min(width * 0.62, height * 0.54)
+        : Math.min(width * 0.42, height * 0.78);
+      const domeCy = height * (isNarrow ? 0.91 : 0.89);
+
+      // 1. Unified full-height nocturnal atmospheric backdrop behind integrated footer typography
       const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
-      skyGrad.addColorStop(0, 'rgba(10, 12, 16, 0)');
-      skyGrad.addColorStop(0.24, 'rgba(13, 17, 23, 0.58)');
-      skyGrad.addColorStop(0.56, 'rgba(9, 12, 17, 0.94)');
+      skyGrad.addColorStop(0, '#07090D');
+      skyGrad.addColorStop(0.28, '#0A0E15');
+      skyGrad.addColorStop(0.62, '#0B0F17');
       skyGrad.addColorStop(1, '#050608');
       ctx.fillStyle = skyGrad;
       ctx.fillRect(0, 0, width, height);
 
       // 2. Pulsing vermilion crimson atmospheric halo behind & around lower right of dome
       const pulse = reducedMotion ? 1 : 0.92 + 0.08 * Math.sin(time * 0.85);
-      const glowX = domeCx + domeRadius * 0.36;
-      const glowY = domeCy - domeRadius * 0.08;
+      const glowX = domeCx + domeRadius * 0.34;
+      const glowY = domeCy - domeRadius * 0.1;
       const mainGlow = ctx.createRadialGradient(
         glowX,
         glowY,
         domeRadius * 0.04,
         glowX,
         glowY,
-        domeRadius * 0.92
+        domeRadius * 0.98
       );
-      mainGlow.addColorStop(0, `rgba(255, 53, 13, ${0.58 * pulse})`);
-      mainGlow.addColorStop(0.32, `rgba(220, 32, 12, ${0.32 * pulse})`);
-      mainGlow.addColorStop(0.68, `rgba(120, 14, 10, ${0.1 * pulse})`);
+      mainGlow.addColorStop(0, `rgba(255, 53, 13, ${0.62 * pulse})`);
+      mainGlow.addColorStop(0.32, `rgba(220, 32, 12, ${0.34 * pulse})`);
+      mainGlow.addColorStop(0.68, `rgba(120, 14, 10, ${0.12 * pulse})`);
       mainGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx.fillStyle = mainGlow;
       ctx.fillRect(0, 0, width, height);
 
-      // Cool upper rim mist wash
+      // Cool upper rim mist wash softly illuminating the dome crest behind footer navigation
       const rimMist = ctx.createRadialGradient(
-        domeCx - domeRadius * 0.15,
-        domeCy - domeRadius * 0.72,
+        domeCx - domeRadius * 0.12,
+        domeCy - domeRadius * 0.74,
         domeRadius * 0.05,
         domeCx,
-        domeCy - domeRadius * 0.4,
-        domeRadius * 1.15
+        domeCy - domeRadius * 0.42,
+        domeRadius * 1.25
       );
-      rimMist.addColorStop(0, 'rgba(148, 175, 204, 0.22)');
-      rimMist.addColorStop(0.55, 'rgba(72, 92, 114, 0.08)');
+      rimMist.addColorStop(0, 'rgba(148, 175, 204, 0.24)');
+      rimMist.addColorStop(0.55, 'rgba(72, 92, 114, 0.09)');
       rimMist.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx.fillStyle = rimMist;
       ctx.fillRect(0, 0, width, height);
@@ -263,8 +271,8 @@ export function FooterHorizonCanvas() {
       // 4. Rolling Atmospheric Mist & Cloud Bank wrapping the base of the dome
       for (let i = 0; i < clouds.length; i++) {
         const c = clouds[i];
-        if (!reducedMotion) {
-          c.x += c.speed;
+        if (!reducedMotion && dt > 0) {
+          c.x += c.speed * dt;
           if (c.x > 1.25) c.x = -0.25;
           if (c.x < -0.25) c.x = 1.25;
         }
@@ -332,11 +340,11 @@ export function FooterHorizonCanvas() {
       // 6. Floating Crimson Horizon Embers
       for (let i = 0; i < embers.length; i++) {
         const e = embers[i];
-        if (!reducedMotion) {
-          e.life += 1;
-          e.x += e.vx;
-          e.y += e.vy;
-          if (e.life >= e.maxLife || e.y < 0.18) {
+        if (!reducedMotion && dt > 0) {
+          e.life += dt;
+          e.x += e.vx * dt;
+          e.y += e.vy * dt;
+          if (e.life >= e.maxLife || e.y < 0.14) {
             embers[i] = createEmber(false);
             continue;
           }
@@ -399,7 +407,7 @@ export function FooterHorizonCanvas() {
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      drawFrame(0);
+      drawFrame(0, 0);
     };
 
     resize();
@@ -423,6 +431,7 @@ export function FooterHorizonCanvas() {
       isDocumentVisible = !document.hidden;
     };
     document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('orientationchange', resize, { passive: true });
 
     const onPointerMove = (event: PointerEvent) => {
       const rect = parent.getBoundingClientRect();
@@ -432,11 +441,14 @@ export function FooterHorizonCanvas() {
     parent.addEventListener('pointermove', onPointerMove, { passive: true });
 
     let time = 0;
-    const tick = () => {
+    let lastNow = performance.now();
+    const tick = (now: number) => {
       rafId = window.requestAnimationFrame(tick);
+      const dt = Math.min(0.05, Math.max(0, (now - lastNow) / 1000));
+      lastNow = now;
       if (reducedMotion || !isVisible || !isDocumentVisible) return;
-      time += 0.016;
-      drawFrame(time);
+      time += dt;
+      drawFrame(time, dt);
     };
 
     if (!reducedMotion) {
@@ -448,6 +460,7 @@ export function FooterHorizonCanvas() {
       resizeObserver?.disconnect();
       intersectionObserver?.disconnect();
       document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('orientationchange', resize);
       parent.removeEventListener('pointermove', onPointerMove);
     };
   }, [reducedMotion]);
